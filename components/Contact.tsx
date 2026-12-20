@@ -94,7 +94,7 @@ export default function Contact() {
         >
           <SpotlightCard
             spotlightColor="rgba(230, 57, 70, 0.16)"
-            className="rounded-[2rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)]/85 p-7 backdrop-blur-xl sm:p-12 md:p-16"
+            className="rounded-[1.5rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)]/85 p-5 backdrop-blur-xl sm:rounded-[2rem] sm:p-10 md:p-14 lg:p-16"
           >
             {/* Accent top line */}
             <div
@@ -102,9 +102,9 @@ export default function Contact() {
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/60 to-transparent"
             />
 
-            <div className="grid items-end gap-10 lg:grid-cols-12">
+            <div className="grid items-end gap-8 sm:gap-10 lg:grid-cols-12">
               <div className="lg:col-span-8">
-                <h2 className="mb-5 font-[family-name:var(--font-display)] text-[clamp(2.4rem,6vw,4.8rem)] font-bold leading-[0.96] tracking-[-0.04em] text-[var(--fg)]">
+                <h2 className="mb-5 font-[family-name:var(--font-display)] text-[clamp(1.95rem,6.2vw,4.6rem)] font-bold leading-[0.98] tracking-[-0.038em] text-[var(--fg)]">
                   <LineReveal inView delay={0.05}>
                     Let&apos;s Build
                   </LineReveal>
@@ -114,34 +114,34 @@ export default function Contact() {
                   </LineReveal>
                 </h2>
 
-                <p className="mb-9 max-w-xl text-sm leading-7 text-[var(--fg-muted)] sm:text-[15px]">
+                <p className="mb-8 max-w-xl text-sm leading-7 text-[var(--fg-muted)] sm:mb-9 sm:text-[15px]">
                   Terbuka untuk kesempatan magang, full-time, freelance, maupun
                   kolaborasi pengembangan website, aplikasi mobile, dan game 3D.
                   Kirim email langsung atau salin alamat di bawah ini.
                 </p>
 
                 {/* Primary actions */}
-                <div className="flex flex-wrap items-center gap-3">
-                  <Magnetic>
+                <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                  <Magnetic className="w-full sm:w-auto">
                     <a
                       id="contact-email"
                       href={`mailto:${PROFILE.email}`}
-                      className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_32px_rgba(230,57,70,0.34)] transition-all duration-300 hover:bg-[#c81e2c] hover:shadow-[0_14px_44px_rgba(230,57,70,0.5)] sm:text-[15px]"
+                      className="group inline-flex w-full max-w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-3 text-[13px] font-semibold text-white shadow-[0_10px_32px_rgba(230,57,70,0.34)] transition-all duration-300 hover:bg-[#c81e2c] hover:shadow-[0_14px_44px_rgba(230,57,70,0.5)] sm:w-auto sm:gap-2.5 sm:px-6 sm:py-3.5 sm:text-[15px]"
                     >
-                      <Mail size={16} />
-                      <span>{PROFILE.email}</span>
+                      <Mail size={16} className="shrink-0" />
+                      <span className="min-w-0 truncate">{PROFILE.email}</span>
                       <ArrowUpRight
                         size={16}
-                        className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       />
                     </a>
                   </Magnetic>
 
-                  <Magnetic>
+                  <Magnetic className="w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-5 py-3.5 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-5 py-3 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)] sm:w-auto sm:py-3.5"
                     >
                       <AnimatePresence mode="wait" initial={false}>
                         {copied ? (
@@ -217,8 +217,8 @@ export default function Contact() {
         </motion.div>
 
         {/* Minimal Footer */}
-        <footer className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[var(--border)] pt-8 text-xs text-[var(--fg-subtle)] md:flex-row">
-          <div className="flex flex-wrap items-center justify-center gap-3 md:justify-start">
+        <footer className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[var(--border)] pt-8 text-center text-xs text-[var(--fg-subtle)] md:flex-row md:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 md:justify-start">
             <span className="font-[family-name:var(--font-display)] font-semibold text-[var(--fg)]">
               {PROFILE.brand}
               <span className="text-[var(--accent)]">.</span>
@@ -232,7 +232,7 @@ export default function Contact() {
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <DepokClock className="text-[var(--fg-subtle)]" />
             <span>© {new Date().getFullYear()}</span>
             <button

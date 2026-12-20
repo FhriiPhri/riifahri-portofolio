@@ -68,11 +68,11 @@ export default function Projects() {
         />
 
         {/* Animated Filter Bar */}
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div
             role="tablist"
             aria-label="Filter projects"
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-1 backdrop-blur-md"
+            className="no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-1 backdrop-blur-md"
           >
             {FILTERS.map((f) => {
               const isActive = filter === f.id;
@@ -84,7 +84,7 @@ export default function Projects() {
                   aria-selected={isActive}
                   onClick={() => setFilter(f.id)}
                   className={[
-                    "relative cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 sm:text-[13px]",
+                    "relative shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-200 sm:px-4 sm:py-2 sm:text-[13px]",
                     isActive
                       ? "text-white"
                       : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
@@ -115,20 +115,20 @@ export default function Projects() {
         {/* Bento Project Grid */}
         <motion.div
           layout
-          className="grid gap-5 md:grid-cols-2 lg:grid-cols-12"
+          className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-12"
         >
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, i) => {
-              // On "all" view, first 2 flagship cards span wider (6/6), next 5 sit cleanly (4/4/4 or 6/6)
+              // Spacious 2-col on tablet (md/lg); full editorial bento on desktop (xl+)
               const isFlagship = filter === "all" && i < 2;
               const colSpan =
                 filter === "all"
                   ? isFlagship
-                    ? "lg:col-span-6"
+                    ? "xl:col-span-6"
                     : i < 5
-                      ? "lg:col-span-4"
-                      : "lg:col-span-6"
-                  : "lg:col-span-6";
+                      ? "xl:col-span-4"
+                      : "xl:col-span-6"
+                  : "xl:col-span-6";
 
               return (
                 <motion.div
@@ -155,7 +155,11 @@ export default function Projects() {
                       {/* Visual Preview */}
                       <div
                         className={`relative w-full overflow-hidden rounded-[1.1rem] border border-[var(--border)] ${
-                          isFlagship ? "aspect-[16/10]" : "aspect-[16/11]"
+                          isFlagship
+                            ? "aspect-[16/10]"
+                            : project.image
+                              ? "aspect-[16/11]"
+                              : "aspect-[4/3] sm:aspect-[16/11]"
                         }`}
                       >
                         <ProjectPreview
@@ -163,18 +167,20 @@ export default function Projects() {
                           className="h-full w-full"
                         />
 
-                        {/* Corner badge */}
-                        <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-white backdrop-blur-md">
-                          {project.category === "games" ? (
-                            <Gamepad2 size={11} />
-                          ) : (
-                            <Globe size={11} />
-                          )}
-                          {project.typeLabel}
-                        </div>
+                        {/* Top corner badges in flex row (never overlap) */}
+                        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2 sm:inset-x-3 sm:top-3">
+                          <div className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-white backdrop-blur-md sm:text-[10px]">
+                            {project.category === "games" ? (
+                              <Gamepad2 size={11} className="shrink-0" />
+                            ) : (
+                              <Globe size={11} className="shrink-0" />
+                            )}
+                            <span className="truncate">{project.typeLabel}</span>
+                          </div>
 
-                        <div className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[10px] text-white/90 backdrop-blur-md">
-                          {project.year}
+                          <div className="shrink-0 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[9.5px] text-white/90 backdrop-blur-md sm:text-[10px]">
+                            {project.year}
+                          </div>
                         </div>
 
                         {/* Hover open cue */}
@@ -239,10 +245,10 @@ export default function Projects() {
                   delay: i * 0.04,
                   ease: EASE_EXPO,
                 }}
-                className="group grid grid-cols-1 gap-2 px-2 py-5 transition-colors duration-200 hover:bg-[var(--bg-elevated)]/60 sm:grid-cols-12 sm:items-center sm:gap-4 sm:rounded-xl sm:px-4"
+                className="group grid grid-cols-1 gap-2 px-2 py-5 transition-colors duration-200 hover:bg-[var(--bg-elevated)]/60 md:grid-cols-12 md:items-center md:gap-4 md:rounded-xl md:px-4"
               >
-                <div className="flex items-center gap-3 sm:col-span-4">
-                  <span className="font-mono text-[11px] text-[var(--fg-subtle)] transition-colors group-hover:text-[var(--accent)]">
+                <div className="flex items-center gap-3 md:col-span-4">
+                  <span className="shrink-0 font-mono text-[11px] text-[var(--fg-subtle)] transition-colors group-hover:text-[var(--accent)]">
                     {item.index}
                   </span>
                   <h4 className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--fg)] transition-transform duration-300 group-hover:translate-x-1">
@@ -250,11 +256,11 @@ export default function Projects() {
                   </h4>
                 </div>
 
-                <p className="text-[13px] leading-6 text-[var(--fg-muted)] sm:col-span-5">
+                <p className="text-[13px] leading-6 text-[var(--fg-muted)] md:col-span-5">
                   {item.desc}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-1.5 sm:col-span-3 sm:justify-end">
+                <div className="flex flex-wrap items-center gap-1.5 md:col-span-3 md:justify-end">
                   {item.tags.map((t) => (
                     <span
                       key={t}

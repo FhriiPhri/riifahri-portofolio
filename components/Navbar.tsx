@@ -27,8 +27,12 @@ export default function Navbar() {
     const onScroll = () => {
       setScrolled(window.scrollY > 48);
     };
+    const onResize = () => {
+      if (window.innerWidth >= 768) setOpen(false);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
 
     const ids = ["home", "projects", "about", "certificates", "contact"];
     const observer = new IntersectionObserver(
@@ -49,6 +53,7 @@ export default function Navbar() {
 
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       observer.disconnect();
     };
   }, []);
@@ -75,7 +80,7 @@ export default function Navbar() {
         {/* Brand */}
         <a
           href="#home"
-          className="group flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.03em] text-[var(--fg)]"
+          className="group flex shrink-0 items-center gap-2 whitespace-nowrap font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.03em] text-[var(--fg)]"
         >
           <span className="relative flex h-2.5 w-2.5 items-center justify-center">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-40" />
@@ -95,7 +100,7 @@ export default function Navbar() {
         )}
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden shrink-0 items-center gap-0.5 md:flex lg:gap-1" aria-label="Primary">
           {NAV_LINKS.map(({ label, href }) => {
             const id = href.slice(1);
             const isActive = active === id;
@@ -104,7 +109,7 @@ export default function Navbar() {
                 key={label}
                 href={href}
                 className={[
-                  "relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 lg:px-4",
+                  "relative whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 lg:px-4",
                   isActive
                     ? "text-[var(--fg)]"
                     : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
@@ -164,7 +169,7 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             id="nav-resume"
-            className="ml-1.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-white transition-all duration-200 hover:bg-[#c81e2c] hover:shadow-[0_6px_24px_rgba(230,57,70,0.4)]"
+            className="ml-1.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-white transition-all duration-200 hover:bg-[#c81e2c] hover:shadow-[0_6px_24px_rgba(230,57,70,0.4)]"
           >
             CV
             <ArrowUpRight size={13} />
@@ -226,7 +231,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.97 }}
             transition={{ duration: 0.28, ease: EASE_EXPO }}
-            className="pointer-events-auto fixed inset-x-4 top-[4.5rem] rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 p-4 shadow-[0_24px_64px_rgba(0,0,0,0.28)] backdrop-blur-2xl md:hidden"
+            className="pointer-events-auto absolute inset-x-4 top-[calc(100%+0.5rem)] max-h-[calc(100svh-5.5rem)] overflow-y-auto rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 p-4 shadow-[0_24px_64px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:inset-x-6 md:hidden"
           >
             <div className="flex flex-col gap-1">
               {NAV_LINKS.map(({ label, href }, i) => (

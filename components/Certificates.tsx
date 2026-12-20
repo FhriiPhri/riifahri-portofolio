@@ -198,11 +198,11 @@ export default function Certificates() {
         />
 
         {/* Animated Filter Bar */}
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div
             role="tablist"
             aria-label="Filter certificates"
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-1 backdrop-blur-md"
+            className="no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-1 backdrop-blur-md"
           >
             {FILTERS.map((f) => {
               const isActive = filter === f.id;
@@ -221,7 +221,7 @@ export default function Certificates() {
                   aria-selected={isActive}
                   onClick={() => handleFilterChange(f.id)}
                   className={[
-                    "relative cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 sm:text-[13px]",
+                    "relative shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors duration-200 sm:px-4 sm:py-2 sm:text-[13px]",
                     isActive
                       ? "text-white"
                       : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
@@ -258,10 +258,10 @@ export default function Certificates() {
           </span>
         </div>
 
-        {/* 3-Column Bento Grid */}
+        {/* 3-Column Bento Grid on desktop, 2-col on tablet */}
         <motion.div
           layout
-          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {visibleCerts.map((cert, i) => (
@@ -289,17 +289,19 @@ export default function Certificates() {
                     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.1rem] border border-[var(--border)]">
                       <CertificateThumbnail cert={cert} />
 
-                      {/* Top badges */}
-                      <div className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-white backdrop-blur-md">
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: cert.accent }}
-                        />
-                        {cert.category}
-                      </div>
+                      {/* Top badges in flex row (never overlap) */}
+                      <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
+                        <div className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-white backdrop-blur-md">
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: cert.accent }}
+                          />
+                          <span className="truncate">{cert.category}</span>
+                        </div>
 
-                      <div className="absolute right-2.5 top-2.5 rounded-full border border-white/15 bg-black/55 px-2 py-0.5 font-mono text-[9.5px] text-white/90 backdrop-blur-md">
-                        {cert.year}
+                        <div className="shrink-0 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[9.5px] text-white/90 backdrop-blur-md">
+                          {cert.year}
+                        </div>
                       </div>
 
                       {/* Hover Preview Pill */}
@@ -402,14 +404,14 @@ export default function Certificates() {
               exit={{ opacity: 0, scale: 0.96, y: 14 }}
               transition={{ duration: 0.34, ease: EASE_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[92svh] w-full max-w-4xl flex-col overflow-hidden rounded-[1.75rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-[0_32px_100px_rgba(0,0,0,0.6)]"
+              className="relative flex max-h-[92svh] w-full max-w-4xl flex-col overflow-y-auto rounded-[1.5rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-[0_32px_100px_rgba(0,0,0,0.6)] sm:rounded-[1.75rem]"
             >
               {/* Modal Header */}
-              <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4 sm:px-6">
+              <div className="flex flex-col-reverse gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
                 <div className="min-w-0">
-                  <div className="mb-1 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+                  <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-subtle)] sm:tracking-[0.16em]">
                     <span
-                      className="h-2 w-2 rounded-full"
+                      className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: selected.accent }}
                     />
                     <span>{selected.category}</span>
@@ -423,13 +425,13 @@ export default function Certificates() {
                   </div>
                   <h3
                     id="certificate-modal-title"
-                    className="font-[family-name:var(--font-display)] text-lg font-bold leading-snug text-[var(--fg)] sm:text-xl"
+                    className="font-[family-name:var(--font-display)] text-base font-bold leading-snug text-[var(--fg)] sm:text-xl"
                   >
                     {selected.title}
                   </h3>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={goPrev}

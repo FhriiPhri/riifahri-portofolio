@@ -52,7 +52,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
-      <body className="antialiased overflow-x-hidden">
+      <body className="antialiased overflow-x-clip">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <MotionProvider>{children}</MotionProvider>
         </ThemeProvider>

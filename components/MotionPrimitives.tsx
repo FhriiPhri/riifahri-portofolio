@@ -152,6 +152,12 @@ export function Magnetic({
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!ref.current) return;
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(pointer: fine)").matches
+    ) {
+      return;
+    }
     const rect = ref.current.getBoundingClientRect();
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
@@ -249,7 +255,7 @@ export function SectionHeading({
           <span className="h-px w-8 bg-[var(--border-strong)]" />
           <span>{eyebrow}</span>
         </motion.div>
-        <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.03] tracking-[-0.035em] text-[var(--fg)] sm:text-5xl lg:text-[3.5rem]">
+        <h2 className="font-[family-name:var(--font-display)] text-[clamp(2rem,6vw,3.5rem)] font-bold leading-[1.04] tracking-[-0.035em] text-[var(--fg)]">
           <LineReveal inView delay={0.05}>
             {title}{" "}
             {accentTitle ? (

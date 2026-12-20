@@ -38,12 +38,22 @@ const SOCIALS = [
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const [roleIndex, setRoleIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
     const id = window.setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % PROFILE.roles.length);
     }, 2800);
-    return () => window.clearInterval(id);
+
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const syncDesktop = () => setIsDesktop(mq.matches);
+    syncDesktop();
+    mq.addEventListener("change", syncDesktop);
+
+    return () => {
+      window.clearInterval(id);
+      mq.removeEventListener("change", syncDesktop);
+    };
   }, []);
 
   const { scrollYProgress } = useScroll({
@@ -51,10 +61,18 @@ export default function Hero() {
     offset: ["start start", "end start"],
   });
 
-  const textY = useTransform(scrollYProgress, [0, 1], [0, 64]);
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, -44]);
-  const cardRotate = useTransform(scrollYProgress, [0, 1], [0, 2.5]);
-  const sectionOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.15]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, isDesktop ? 56 : 0]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, isDesktop ? -40 : 0]);
+  const cardRotate = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, isDesktop ? 2.5 : 0]
+  );
+  const sectionOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.9],
+    [1, isDesktop ? 0.2 : 0.85]
+  );
 
   return (
     <section
@@ -87,19 +105,19 @@ export default function Hero() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.05, ease: EASE_EXPO }}
-              className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/75 px-4 py-1.5 backdrop-blur-md"
+              className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/75 px-3.5 py-1.5 backdrop-blur-md sm:mb-7 sm:gap-2.5 sm:px-4"
             >
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--fg-muted)]">
+              <span className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--fg-muted)] sm:text-[11px] sm:tracking-[0.14em]">
                 Available for Work · Depok, ID
               </span>
             </motion.div>
 
             {/* Giant Name Headline */}
-            <h1 className="mb-6 font-[family-name:var(--font-display)] text-[clamp(2.85rem,7vw,5.6rem)] font-bold leading-[0.95] tracking-[-0.04em] text-[var(--fg)]">
+            <h1 className="mb-5 font-[family-name:var(--font-display)] text-[clamp(2.15rem,8.4vw,5.4rem)] font-bold leading-[0.98] tracking-[-0.038em] text-[var(--fg)] sm:mb-6">
               <LineReveal delay={0.12}>Muhammad</LineReveal>
               <LineReveal delay={0.22}>
                 Fahri{" "}
@@ -121,12 +139,12 @@ export default function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.36, ease: EASE_EXPO }}
-              className="mb-5 flex flex-wrap items-center justify-center gap-2.5 text-base sm:text-lg lg:justify-start"
+              className="mb-5 flex flex-wrap items-center justify-center gap-2 text-base sm:gap-2.5 sm:text-lg lg:justify-start"
             >
-              <span className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)] sm:text-xs sm:tracking-[0.18em]">
                 Role /
               </span>
-              <div className="relative flex h-8 min-w-[210px] items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-3 lg:justify-start">
+              <div className="relative flex h-8 w-full max-w-[240px] items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-3 sm:w-auto sm:min-w-[215px] lg:justify-start">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={PROFILE.roles[roleIndex]}
@@ -157,13 +175,13 @@ export default function Hero() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.56, ease: EASE_EXPO }}
-              className="flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+              className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start"
             >
-              <Magnetic>
+              <Magnetic className="w-full sm:w-auto">
                 <a
                   href="#projects"
                   id="hero-work"
-                  className="group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_32px_rgba(230,57,70,0.32)] transition-all duration-300 hover:bg-[#c81e2c] hover:shadow-[0_14px_40px_rgba(230,57,70,0.48)]"
+                  className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_32px_rgba(230,57,70,0.32)] transition-all duration-300 hover:bg-[#c81e2c] hover:shadow-[0_14px_40px_rgba(230,57,70,0.48)] sm:w-auto"
                 >
                   Explore Work
                   <ArrowDownRight
@@ -173,20 +191,20 @@ export default function Hero() {
                 </a>
               </Magnetic>
 
-              <Magnetic>
+              <Magnetic className="w-full sm:w-auto">
                 <a
                   href={PROFILE.cvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   id="hero-cv"
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/75 px-6 py-3.5 text-sm font-medium text-[var(--fg)] backdrop-blur-md transition-all duration-300 hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/75 px-6 py-3.5 text-sm font-medium text-[var(--fg)] backdrop-blur-md transition-all duration-300 hover:border-[var(--accent)]/50 hover:text-[var(--accent)] sm:w-auto"
                 >
                   <Download size={15} />
                   Download CV
                 </a>
               </Magnetic>
 
-              <div className="flex items-center gap-2 pl-1">
+              <div className="flex items-center justify-center gap-2 pt-1 sm:pt-0 lg:pl-1">
                 {SOCIALS.map((social) => (
                   <Magnetic key={social.id} strength={0.35}>
                     <a
@@ -212,7 +230,7 @@ export default function Hero() {
           {/* RIGHT: Magazine Cover Portrait Card */}
           <motion.div
             style={{ y: cardY, rotate: cardRotate }}
-            className="mx-auto w-full max-w-[330px] sm:max-w-[360px] lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-[390px]"
+            className="mx-auto mt-2 w-full max-w-[290px] px-1 sm:max-w-[340px] sm:px-0 lg:col-span-5 lg:ml-auto lg:mr-0 lg:mt-0 lg:max-w-[390px]"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.92, y: 28 }}
@@ -279,7 +297,7 @@ export default function Hero() {
                   x: { delay: 0.9, duration: 0.6, ease: EASE_EXPO },
                   y: { delay: 1.2, duration: 4, repeat: Infinity, ease: "easeInOut" },
                 }}
-                className="absolute -left-5 bottom-24 hidden items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/92 px-3.5 py-2 shadow-xl backdrop-blur-xl sm:flex"
+                className="absolute -left-3 bottom-24 hidden items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/92 px-3.5 py-2 shadow-xl backdrop-blur-xl sm:flex lg:-left-5"
               >
                 <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
                 <span className="font-mono text-[11px] font-medium text-[var(--fg)]">

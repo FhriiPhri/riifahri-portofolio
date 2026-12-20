@@ -192,7 +192,7 @@ export default function About() {
                 </p>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4">
                 <span className="font-mono text-[11px] text-[var(--fg-subtle)]">
                   {EDUCATION.period}
                 </span>
@@ -236,17 +236,17 @@ export default function About() {
             </h3>
           </div>
 
-          <div ref={timelineRef} className="relative pl-7 sm:pl-9">
-            {/* Static background rail */}
+          <div ref={timelineRef} className="relative pl-8 sm:pl-10">
+            {/* Static background rail — mathematically centered at x=10px */}
             <div
               aria-hidden
-              className="absolute bottom-2 left-[9px] top-2 w-px bg-[var(--border-strong)] sm:left-[11px]"
+              className="absolute bottom-2 left-[10px] top-2 w-[2px] -translate-x-1/2 rounded-full bg-[var(--border-strong)]"
             />
             {/* Animated scroll-drawn crimson rail */}
             <motion.div
               aria-hidden
               style={{ scaleY: lineScaleY }}
-              className="absolute bottom-2 left-[9px] top-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-[var(--accent)] via-[#ff6b77] to-[var(--accent)]/40 sm:left-[10.5px]"
+              className="absolute bottom-2 left-[10px] top-2 w-[2px] -translate-x-1/2 origin-top rounded-full bg-gradient-to-b from-[var(--accent)] via-[#ff6b77] to-[var(--accent)]/40"
             />
 
             <div className="space-y-6">
@@ -263,11 +263,11 @@ export default function About() {
                   }}
                   className="relative"
                 >
-                  {/* Node marker */}
+                  {/* Node marker — centered directly on rail x=10px */}
                   <span
                     aria-hidden
                     className={[
-                      "absolute -left-7 top-6 h-3 w-3 rounded-full border-2 border-[var(--bg)] sm:-left-9 sm:h-3.5 sm:w-3.5",
+                      "absolute -left-[22px] top-6 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-[var(--bg)] sm:-left-[30px]",
                       exp.current
                         ? "bg-[var(--accent)] shadow-[0_0_16px_rgba(230,57,70,0.65)]"
                         : "bg-[var(--fg-subtle)]",
@@ -335,7 +335,7 @@ export default function About() {
             </h3>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {SKILL_GROUPS.map((group, gi) => (
               <motion.div
                 key={group.id}
