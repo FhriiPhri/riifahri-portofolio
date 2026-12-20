@@ -80,7 +80,7 @@ export default function Contact() {
           transition={{ duration: 0.55, ease: EASE_EXPO }}
           className="mb-8 flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--fg-subtle)]"
         >
-          <span className="text-[var(--accent)]">03</span>
+          <span className="text-[var(--accent)]">04</span>
           <span className="h-px w-8 bg-[var(--border-strong)]" />
           <span>Get In Touch</span>
         </motion.div>

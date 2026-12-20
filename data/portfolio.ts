@@ -46,6 +46,18 @@ export interface SkillGroup {
   items: string[];
 }
 
+export interface CertificateItem {
+  id: string;
+  index: string;
+  title: string;
+  issuer: string;
+  year: string;
+  category: string;
+  desc: string;
+  driveUrl: string;
+  accent: string;
+}
+
 export const PROFILE = {
   brand: "RiiFahri",
   fullName: "Muhammad Fahri Ramadhan",
@@ -312,6 +324,57 @@ export const EXPERIENCES: ExperienceItem[] = [
     type: "Volunteer",
     desc: "Mengelola live streaming menggunakan OBS Studio, merancang overlay siaran, running text, serta monitoring kualitas audio dan video secara langsung.",
     tags: ["OBS Studio", "Live Production", "Overlay Design"],
+  },
+];
+
+export const CERTIFICATES: CertificateItem[] = [
+  {
+    id: "cert-ukk",
+    index: "01",
+    title: "Uji Kompetensi Keahlian (UKK)",
+    issuer: "SMK Taruna Bhakti Depok",
+    year: "2026",
+    category: "Competency",
+    desc: "Sertifikat kompetensi keahlian jurusan Teknik Perangkat Lunak dan Pengembangan Game.",
+    driveUrl:
+      "https://drive.google.com/file/d/19HTaujKoYoLTgcTZ-vK7gjptmhjvkC19/view?usp=drive_link",
+    accent: "#e63946",
+  },
+  {
+    id: "cert-toeic",
+    index: "02",
+    title: "TOEIC Certificate",
+    issuer: "English Proficiency Test",
+    year: "2026",
+    category: "Language",
+    desc: "Sertifikat kemampuan Bahasa Inggris untuk kebutuhan akademik dan lingkungan kerja profesional.",
+    driveUrl:
+      "https://drive.google.com/file/d/1cU5-OR_YWxA5HMBCagLuCiWytmN9kGO_/view?usp=drive_link",
+    accent: "#3b82f6",
+  },
+  {
+    id: "cert-pkl",
+    index: "03",
+    title: "Praktik Kerja Lapangan (PKL)",
+    issuer: "IMP Studio Indonesia",
+    year: "2025",
+    category: "Internship",
+    desc: "Bukti penyelesaian magang sebagai Web Developer dan Quality Assurance Intern.",
+    driveUrl:
+      "https://drive.google.com/file/d/16L_6wPZ95n4-9zeCdAlBQliKlWFVqK34/view?usp=drive_link",
+    accent: "#10b981",
+  },
+  {
+    id: "cert-codelamp",
+    index: "04",
+    title: "Codelamp Webinar",
+    issuer: "Codelamp",
+    year: "2025",
+    category: "Webinar",
+    desc: "Sertifikat partisipasi webinar pengembangan perangkat lunak dan teknologi modern.",
+    driveUrl:
+      "https://drive.google.com/file/d/1SuEdajX0kZWOxX1pnuc9pNsxIA9Ifx-4/view?usp=drive_link",
+    accent: "#f59e0b",
   },
 ];
 

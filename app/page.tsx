@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import MarqueeBand from "@/components/MarqueeBand";
 import Projects from "@/components/Projects";
 import About from "@/components/About";
+import Certificates from "@/components/Certificates";
 import Contact from "@/components/Contact";
 import { CursorGlow, ScrollProgress } from "@/components/MotionPrimitives";
 
@@ -33,6 +34,7 @@ export default function Home() {
         <MarqueeBand />
         <Projects />
         <About />
+        <Certificates />
         <Contact />
       </main>
     </div>

@@ -10,6 +10,7 @@ import { DepokClock, EASE_EXPO } from "./MotionPrimitives";
 const NAV_LINKS = [
   { label: "Work", href: "#projects" },
   { label: "About", href: "#about" },
+  { label: "Certificates", href: "#certificates" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -29,7 +30,7 @@ export default function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const ids = ["home", "projects", "about", "contact"];
+    const ids = ["home", "projects", "about", "certificates", "contact"];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -103,7 +104,7 @@ export default function Navbar() {
                 key={label}
                 href={href}
                 className={[
-                  "relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors duration-200",
+                  "relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 lg:px-4",
                   isActive
                     ? "text-[var(--fg)]"
                     : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
