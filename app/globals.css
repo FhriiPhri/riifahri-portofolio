@@ -1,135 +1,161 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", ui-sans-serif, sans-serif;
-
-  /* Colors */
-  --color-primary: #3b82f6;
-  --color-secondary: #8b5cf6;
-
-  --color-background: #030712;
-  --color-surface: #0f172a;
-  --color-card: #111827;
-  --color-border: #1f2937;
-
-  --color-text: #f8fafc;
-  --color-muted: #94a3b8;
-}
-
 @custom-variant dark (&:where(.dark, .dark *));
 
-html {
-  scroll-behavior: smooth;
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-accent: #e63946;
+  --color-accent-bright: #ff4d5a;
 }
 
-body {
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-  background: #f8fafc;
-  color: #0f172a;
-  transition: background-color 300ms ease, color 300ms ease;
+:root {
+  --bg: #f6f6f3;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #eeede8;
+  --fg: #0d0d12;
+  --fg-muted: #585966;
+  --fg-subtle: #888996;
+  --border: rgba(13, 13, 18, 0.08);
+  --border-strong: rgba(13, 13, 18, 0.16);
+  --accent: #d62839;
+  --accent-glow: rgba(214, 40, 57, 0.14);
+  --surface-glass: rgba(246, 246, 243, 0.78);
 }
 
-.dark body {
-  background: #030712;
-  color: #f8fafc;
+.dark {
+  --bg: #060609;
+  --bg-elevated: #0d0d13;
+  --bg-subtle: #14141c;
+  --fg: #f4f4f6;
+  --fg-muted: #9394a2;
+  --fg-subtle: #5d5e6c;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --accent: #e63946;
+  --accent-glow: rgba(230, 57, 70, 0.18);
+  --surface-glass: rgba(10, 10, 15, 0.72);
 }
 
-/* Background Gradient */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--fg);
+  }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
+  ::selection {
+    background: #e63946;
+    color: #ffffff;
+  }
+}
+
+/* Subtle architectural ambient wash */
+.ambient-canvas {
   background:
-    radial-gradient(circle at top left,
-      rgba(59,130,246,.18),
-      transparent 35%),
-
-    radial-gradient(circle at bottom right,
-      rgba(139,92,246,.18),
-      transparent 35%),
-
-    #f8fafc;
+    radial-gradient(60rem 40rem at 12% -6%, rgba(230, 57, 70, 0.10), transparent 62%),
+    radial-gradient(50rem 36rem at 88% 18%, rgba(230, 57, 70, 0.06), transparent 65%),
+    radial-gradient(55rem 40rem at 50% 100%, rgba(99, 102, 241, 0.05), transparent 65%);
 }
 
-.dark body::before {
+.dark .ambient-canvas {
   background:
-    radial-gradient(circle at top left,
-      rgba(59,130,246,.18),
-      transparent 35%),
-
-    radial-gradient(circle at bottom right,
-      rgba(139,92,246,.18),
-      transparent 35%),
-
-    #030712;
+    radial-gradient(60rem 42rem at 10% -8%, rgba(230, 57, 70, 0.13), transparent 60%),
+    radial-gradient(48rem 36rem at 92% 20%, rgba(230, 57, 70, 0.07), transparent 65%),
+    radial-gradient(52rem 38rem at 50% 105%, rgba(59, 130, 246, 0.05), transparent 65%);
 }
 
-/* Grid */
-
-.dark body::after{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-
-  background-image:
-    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-
-  background-size:40px 40px;
-
-  mask-image:
-    radial-gradient(circle at center,
-      black 45%,
-      transparent 100%);
+/* Ultra-fine architectural dot grid */
+.dot-grid {
+  background-image: radial-gradient(rgba(13, 13, 18, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 100%);
 }
 
-/* Selection */
-
-::selection{
-  background:#3b82f6;
-  color:white;
+.dark .dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
 }
 
-/* Scrollbar */
-
-::-webkit-scrollbar{
-  width:8px;
+/* Smooth noise overlay for tactile print texture */
+.noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  opacity: 0.028;
 }
 
-::-webkit-scrollbar-track{
-  background:#f1f5f9;
+.dark .noise-overlay {
+  opacity: 0.035;
 }
 
-.dark ::-webkit-scrollbar-track{
-  background:#030712;
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
 }
 
-::-webkit-scrollbar-thumb{
-  background:#cbd5e1;
-  border-radius:999px;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-::-webkit-scrollbar-thumb:hover{
-  background:#94a3b8;
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 135, 0.28);
+  border-radius: 999px;
 }
 
-.dark ::-webkit-scrollbar-thumb{
-  background:#374151;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 57, 70, 0.65);
 }
 
-.dark ::-webkit-scrollbar-thumb:hover{
-  background:#4b5563;
+/* Seamless infinite marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-/* Speaker soundbar animation */
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* Pronunciation soundbar */
 @keyframes soundbar {
-  0% { height: 4px; }
-  100% { height: 12px; }
+  0% {
+    height: 4px;
+  }
+  100% {
+    height: 14px;
+  }
+}
+
+/* Utility for tabular numerals */
+.tnum {
+  font-variant-numeric: tabular-nums;
 }

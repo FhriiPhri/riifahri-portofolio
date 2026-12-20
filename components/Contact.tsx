@@ -1,154 +1,250 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Check,
+  Copy,
+  Github,
+  Linkedin,
+  Mail,
+} from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
+import {
+  DepokClock,
+  EASE_EXPO,
+  LineReveal,
+  Magnetic,
+  SpotlightCard,
+} from "./MotionPrimitives";
 
-const socials = [
+const SOCIALS = [
   {
     id: "linkedin",
-    href: "https://linkedin.com/in/muhammad-fahri-ramadhan-8886a337a",
-    icon: <Linkedin size={18} />,
+    href: PROFILE.linkedin,
+    icon: <Linkedin size={17} />,
     label: "LinkedIn",
   },
   {
     id: "github",
-    href: "https://github.com/FhriiPhri", // ganti kalau username beda
-    icon: <Github size={18} />,
+    href: PROFILE.github,
+    icon: <Github size={17} />,
     label: "GitHub",
   },
   {
     id: "mail",
-    href: "mailto:riiwayatdev@gmail.com",
-    icon: <Mail size={18} />,
+    href: `mailto:${PROFILE.email}`,
+    icon: <Mail size={17} />,
     label: "Email",
   },
 ];
 
 export default function Contact() {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Fallback for restricted clipboard contexts
+      const el = document.createElement("textarea");
+      el.value = PROFILE.email;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <section id="contact" className="relative overflow-hidden py-20 sm:py-24 md:py-28">
-
-      {/* glow bottom center */}
-      <div className="pointer-events-none absolute bottom-0 left-1/2 h-[480px] w-[700px] -translate-x-1/2 rounded-full"
-        style={{ background: "radial-gradient(ellipse, rgba(230,57,70,0.04) 0%, transparent 75%)", filter: "blur(80px)" }}
-      />
-
+    <section
+      id="contact"
+      className="relative overflow-hidden pt-20 pb-12 sm:pt-28 sm:pb-16"
+    >
       <div className="mx-auto max-w-6xl px-5 sm:px-6 md:px-10">
-
-        {/* Section label */}
+        {/* Eyebrow */}
         <motion.div
-          initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.5 }}
-          className="mb-10 flex items-center gap-3 sm:mb-16 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-white/25"
+          initial={{ opacity: 0, x: -12 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.55, ease: EASE_EXPO }}
+          className="mb-8 flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--fg-subtle)]"
         >
-          <span className="h-px w-8 bg-gradient-to-r from-transparent to-slate-300 dark:to-white/25" /> Say Hi
+          <span className="text-[var(--accent)]">03</span>
+          <span className="h-px w-8 bg-[var(--border-strong)]" />
+          <span>Get In Touch</span>
         </motion.div>
 
-        {/* Main card */}
+        {/* Big CTA Card */}
         <motion.div
-          initial={{ opacity: 0, y: 48 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/50 p-6 dark:border-white/[0.07] dark:bg-white/[0.025] sm:p-8 md:p-16"
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.75, ease: EASE_EXPO }}
         >
-          {/* decorative orbs inside card */}
-          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full"
-            style={{ background: "radial-gradient(circle, rgba(230,57,70,0.06) 0%, transparent 70%)", filter: "blur(60px)" }}
-          />
-          <div className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full"
-            style={{ background: "radial-gradient(circle, rgba(230,57,70,0.05) 0%, transparent 70%)", filter: "blur(50px)" }}
-          />
+          <SpotlightCard
+            spotlightColor="rgba(230, 57, 70, 0.16)"
+            className="rounded-[2rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)]/85 p-7 backdrop-blur-xl sm:p-12 md:p-16"
+          >
+            {/* Accent top line */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/60 to-transparent"
+            />
 
-          {/* Top border line */}
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#e63946]/30 to-transparent" />
+            <div className="grid items-end gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <h2 className="mb-5 font-[family-name:var(--font-display)] text-[clamp(2.4rem,6vw,4.8rem)] font-bold leading-[0.96] tracking-[-0.04em] text-[var(--fg)]">
+                  <LineReveal inView delay={0.05}>
+                    Let&apos;s Build
+                  </LineReveal>
+                  <LineReveal inView delay={0.14}>
+                    Something{" "}
+                    <span className="text-[var(--accent)]">Memorable.</span>
+                  </LineReveal>
+                </h2>
 
-          <div className="relative z-10">
-            {/* heading */}
-            <motion.h2
-              initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.1 }}
-              className="mb-4 font-[Outfit] text-3xl font-black leading-[1.1] text-slate-900 dark:text-white sm:text-4xl md:text-5xl lg:text-6xl"
-            >
-              Let&apos;s Work{" "}
-              <span className="text-[#e63946]">
-                Together
-              </span>
-              <br />
-            </motion.h2>
+                <p className="mb-9 max-w-xl text-sm leading-7 text-[var(--fg-muted)] sm:text-[15px]">
+                  Terbuka untuk kesempatan magang, full-time, freelance, maupun
+                  kolaborasi pengembangan website, aplikasi mobile, dan game 3D.
+                  Kirim email langsung atau salin alamat di bawah ini.
+                </p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.2 }}
-              className="mb-10 max-w-xl text-sm leading-7 text-slate-500 dark:text-white/40"
-            >
-              Saya selalu terbuka untuk kesempatan magang, full-time,
-              freelance, maupun kolaborasi dalam pengembangan
-              website, aplikasi mobile, dan game.
+                {/* Primary actions */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <Magnetic>
+                    <a
+                      id="contact-email"
+                      href={`mailto:${PROFILE.email}`}
+                      className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_32px_rgba(230,57,70,0.34)] transition-all duration-300 hover:bg-[#c81e2c] hover:shadow-[0_14px_44px_rgba(230,57,70,0.5)] sm:text-[15px]"
+                    >
+                      <Mail size={16} />
+                      <span>{PROFILE.email}</span>
+                      <ArrowUpRight
+                        size={16}
+                        className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </a>
+                  </Magnetic>
 
-              Jangan ragu untuk menghubungi saya apabila
-              ingin berdiskusi mengenai sebuah proyek atau peluang kerja.
-            </motion.p>
+                  <Magnetic>
+                    <button
+                      type="button"
+                      onClick={handleCopy}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-5 py-3.5 text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                    >
+                      <AnimatePresence mode="wait" initial={false}>
+                        {copied ? (
+                          <motion.span
+                            key="copied"
+                            initial={{ scale: 0.7, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.7, opacity: 0 }}
+                            transition={{ duration: 0.18 }}
+                            className="inline-flex items-center gap-1.5 text-emerald-500"
+                          >
+                            <Check size={15} />
+                            Copied!
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="copy"
+                            initial={{ scale: 0.7, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.7, opacity: 0 }}
+                            transition={{ duration: 0.18 }}
+                            className="inline-flex items-center gap-1.5"
+                          >
+                            <Copy size={14} />
+                            Copy Email
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </button>
+                  </Magnetic>
+                </div>
+              </div>
 
-            {/* Email CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.3 }}
-              className="mb-8"
-            >
-              <motion.a
-                whileHover={{ scale: 1.03, y: -3 }} whileTap={{ scale: 0.97 }}
-                href="mailto:riiwayatdev@gmail.com"
-                id="contact-email"
-                className="group inline-flex max-w-full flex-wrap items-center justify-center gap-3 rounded-2xl bg-[#e63946] px-5 py-4 text-center text-sm font-semibold text-white sm:px-7 sm:text-base shadow-[0_6px_32px_rgba(230,57,70,0.35)] transition hover:bg-[#c1121f] hover:shadow-[0_10px_48px_rgba(230,57,70,0.55)]"
-              >
-                <Mail size={18} />
-                riiwayatdev@gmail.com
-                <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </motion.a>
-            </motion.div>
-
-            {/* Secondary links */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }} transition={{ duration: 0.55, delay: 0.4 }}
-              className="flex flex-wrap items-center gap-3"
-            >
-              <motion.a
-                whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.96 }}
-                href="/CV.pdf" target="_blank" id="contact-resume"
-                className="rounded-xl border border-slate-200 bg-slate-100/50 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.05] dark:text-white/60 dark:hover:border-white/20 dark:hover:text-white"
-              >
-                Download CV
-              </motion.a>
-
-              {socials.map((s) => (
-                <motion.a key={s.id}
-                  id={s.id} href={s.href} target="_blank" aria-label={s.label}
-                  whileHover={{ y: -4, scale: 1.12 }} whileTap={{ scale: 0.9 }}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/50 text-slate-400 transition hover:border-[#e63946]/30 hover:text-[#e63946] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white/35 dark:hover:border-[#e63946]/30 dark:hover:text-white/80"
+              {/* Right Column: Secondary CV & Socials */}
+              <div className="flex flex-col items-start gap-5 lg:col-span-4 lg:items-end">
+                <a
+                  id="contact-resume"
+                  href={PROFILE.cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[var(--fg-muted)] transition-colors hover:text-[var(--accent)]"
                 >
-                  {s.icon}
-                </motion.a>
-              ))}
-            </motion.div>
-          </div>
+                  <span>Download Resume (PDF)</span>
+                  <ArrowUpRight
+                    size={14}
+                    className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+
+                <div className="flex items-center gap-2.5">
+                  {SOCIALS.map((s) => (
+                    <Magnetic key={s.id} strength={0.35}>
+                      <a
+                        id={s.id}
+                        href={s.href}
+                        target={s.href.startsWith("mailto:") ? undefined : "_blank"}
+                        rel={
+                          s.href.startsWith("mailto:")
+                            ? undefined
+                            : "noopener noreferrer"
+                        }
+                        aria-label={s.label}
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-subtle)]/80 text-[var(--fg-muted)] transition-all duration-200 hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                      >
+                        {s.icon}
+                      </a>
+                    </Magnetic>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </SpotlightCard>
         </motion.div>
 
-        {/* Footer */}
-        <motion.div
-          initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
-          viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-14 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-10 text-[11px] text-slate-400 dark:border-white/[0.05] dark:text-white/25 md:flex-row"
-        >
-          <span>
-            Designed & Developed by Muhammad{" "}
-            <span className="text-[#e63946] font-bold">
-              Fahri
+        {/* Minimal Footer */}
+        <footer className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[var(--border)] pt-8 text-xs text-[var(--fg-subtle)] md:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            <span className="font-[family-name:var(--font-display)] font-semibold text-[var(--fg)]">
+              {PROFILE.brand}
+              <span className="text-[var(--accent)]">.</span>
             </span>
-            {" "}
-            Ramadhan
-          </span>
-          <span className="text-slate-400 dark:text-white/20">© {new Date().getFullYear()} Muhammad RiiDev. All rights reserved.</span>
-        </motion.div>
+            <span>·</span>
+            <span>
+              Designed &amp; crafted by{" "}
+              <span className="font-medium text-[var(--fg-muted)]">
+                {PROFILE.fullName}
+              </span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <DepokClock className="text-[var(--fg-subtle)]" />
+            <span>© {new Date().getFullYear()}</span>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              aria-label="Back to top"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+            >
+              <ArrowUp size={14} />
+            </button>
+          </div>
+        </footer>
       </div>
     </section>
   );

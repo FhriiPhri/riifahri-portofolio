@@ -1,29 +1,60 @@
 import type { Metadata } from "next";
+import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { MotionProvider } from "@/components/MotionProvider";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "RiiDev — Software Engineer & Game Developer",
+  title: "RiiFahri — Software Engineer & Game Developer",
   description:
-    "Portfolio Muhammad RiiDev — Software Engineer, Web Developer & Unity Game Developer based in Jakarta. Building impactful digital experiences.",
-  keywords: ["portfolio", "software engineer", "web developer", "unity", "next.js", "react", "jakarta"],
+    "Portfolio Muhammad Fahri Ramadhan (RiiFahri) — Software Engineer, Web Developer, QA Engineer & Unity Game Developer based in Depok, Indonesia.",
+  keywords: [
+    "portfolio",
+    "Muhammad Fahri Ramadhan",
+    "RiiFahri",
+    "RiiDev",
+    "software engineer",
+    "web developer",
+    "unity",
+    "next.js",
+    "laravel",
+    "flutter",
+    "depok",
+  ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="id" className="scroll-smooth" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="bg-[#f8fafc] text-slate-900 dark:bg-[#06060f] dark:text-[#f0f0f5] antialiased overflow-x-hidden transition-colors duration-300">
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} scroll-smooth`}
+    >
+      <body className="antialiased overflow-x-hidden">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          {children}
+          <MotionProvider>{children}</MotionProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,311 +1,410 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ExternalLink, Github, Layers, ImageOff } from "lucide-react";
-import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowUpRight,
+  ExternalLink,
+  Gamepad2,
+  Github,
+  Globe,
+  X,
+} from "lucide-react";
+import {
+  FEATURED_PROJECTS,
+  OTHER_PROJECTS,
+  type FeaturedProject,
+  type ProjectCategory,
+} from "@/data/portfolio";
+import {
+  EASE_EXPO,
+  SectionHeading,
+  SpotlightCard,
+} from "./MotionPrimitives";
+import ProjectPreview from "./ProjectPreview";
 
-const featured = [
-  {
-    id: "dwell",
-    year: "2026",
-    title: "Dwell: The Middle Unit",
-    desc: "Game psychological horror 3D menggunakan Unity dengan latar kontrakan khas Indonesia.",
-    tags: ["Unity", "C#", "3D Horror"],
-    image: "/images/MIDDLE.png",
-    demo: "#",
-    code: "#",
-    accent: "from-red-500/5 to-orange-500/5",
-    glow: "rgba(230,57,70,.15)",
-    dot: "#e63946",
-  },
-
-  {
-    id: "dont-disturb",
-    year: "2026",
-    title: "Don't Disturb",
-    desc: "Game psychological horror pendek bertema komunikasi keluarga.",
-    tags: ["Unity", "C#", "Story Game"],
-    image: "/images/DND.png",
-    demo: "#",
-    code: "#",
-    accent: "from-purple-500/5 to-blue-500/5",
-    glow: "rgba(139,92,246,.15)",
-    dot: "#8b5cf6",
-  },
-
-  {
-    id: "sispemtb",
-    year: "2026",
-    title: "SispemTB",
-    desc: "Sistem Peminjaman Laboratorium berbasis Laravel dan Flutter.",
-    tags: ["Laravel", "Flutter", "REST API", "MySQL"],
-    image: "/images/projects/sispemtb.png",
-    demo: "#",
-    code: "#",
-    accent: "from-blue-500/5 to-cyan-500/5",
-    glow: "rgba(59,130,246,.15)",
-    dot: "#3b82f6",
-  },
-
-  {
-    id: "overlay",
-    year: "2026",
-    title: "Overlay Kajian Islami",
-    desc: "Overlay live streaming OBS lengkap dengan running text, lower third, countdown, dan layout siaran.",
-    tags: ["HTML", "CSS", "JavaScript", "OBS Studio"],
-    image: "/images/projects/overlay.png",
-    demo: "#",
-    code: "https://github.com/RiiDev/overlay-kajian-islam",
-    accent: "from-emerald-500/5 to-teal-500/5",
-    glow: "rgba(16,185,129,.15)",
-    dot: "#10b981",
-  },
-
-  {
-    id: "web-masjid",
-    year: "2025",
-    title: "Web Masjid",
-    desc: "Website informasi masjid dengan tampilan modern dan responsif.",
-    tags: ["JavaScript", "HTML", "CSS"],
-    image: "/images/projects/web-masjid.png",
-    demo: "#",
-    code: "https://github.com/RiiDev/web-masjid",
-    accent: "from-amber-500/5 to-yellow-500/5",
-    glow: "rgba(245,158,11,.15)",
-    dot: "#f59e0b",
-  },
-
-  {
-    id: "xthreads",
-    year: "2025",
-    title: "XThreads Mobile",
-    desc: "Aplikasi mobile berbasis Flutter dengan UI modern.",
-    tags: ["Flutter", "Dart"],
-    image: "/images/projects/xthreads.png",
-    demo: "#",
-    code: "https://github.com/RiiDev/xthreads-mobile",
-    accent: "from-sky-500/5 to-indigo-500/5",
-    glow: "rgba(14,165,233,.15)",
-    dot: "#0ea5e9",
-  },
+const FILTERS: { id: ProjectCategory; label: string }[] = [
+  { id: "all", label: "All Work" },
+  { id: "games", label: "3D Games" },
+  { id: "software", label: "Web & Mobile" },
 ];
-
-const others = [
-  {
-    id: "api-alquran",
-    emoji: "📖",
-    title: "API Al-Quran",
-    desc: "API sederhana menggunakan C++.",
-    tags: ["C++"],
-  },
-  {
-    id: "food",
-    emoji: "🍔",
-    title: "Food App",
-    desc: "Aplikasi latihan bertema makanan.",
-    tags: ["C++"],
-  },
-  {
-    id: "brick",
-    emoji: "🎮",
-    title: "Brick Breaker Game",
-    desc: "Game Brick Breaker menggunakan C++.",
-    tags: ["C++"],
-  },
-  {
-    id: "php",
-    emoji: "🐘",
-    title: "PHP DDG",
-    desc: "Website sederhana menggunakan PHP Native.",
-    tags: ["PHP"],
-  },
-  {
-    id: "calc",
-    emoji: "🧮",
-    title: "Kalkulator",
-    desc: "Kalkulator sederhana berbasis HTML, CSS, dan JavaScript.",
-    tags: ["HTML", "CSS", "JavaScript"],
-  },
-  {
-    id: "newyear",
-    emoji: "🎉",
-    title: "Project Tahun Baru",
-    desc: "Mini project HTML/CSS.",
-    tags: ["HTML"],
-  },
-];
-
-function ProjectImage({ src, alt, dot }: { src: string; alt: string; dot: string }) {
-  const [error, setError] = useState(false);
-
-  if (error) {
-    return (
-      <div
-        className="flex h-44 w-full flex-col items-center justify-center gap-2 sm:h-52"
-        style={{ background: `linear-gradient(135deg, ${dot}15, ${dot}05)` }}
-      >
-        <ImageOff size={32} style={{ color: dot }} className="opacity-40" />
-        <span className="text-xs font-medium opacity-30" style={{ color: dot }}>Coming Soon</span>
-      </div>
-    );
-  }
-
-  return (
-    <Image
-      src={src} width={360} height={220} alt={alt}
-      className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] sm:h-52"
-      onError={() => setError(true)}
-      unoptimized
-    />
-  );
-}
-
-function FeaturedCard({ p, i }: { p: typeof featured[0]; i: number }) {
-  const flip = i % 2 === 1;
-  return (
-    <motion.div
-      id={p.id}
-      initial={{ opacity: 0, y: 48 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.65, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      className={`group relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br ${p.accent} p-5 dark:border-white/[0.07] sm:p-7 md:p-9`}
-    >
-      {/* top glow */}
-      <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-60 -translate-x-1/2 rounded-full"
-        style={{ background: `radial-gradient(circle, ${p.glow}, transparent)`, filter: "blur(50px)" }}
-      />
-
-      {/* bottom glow line on hover */}
-      <div className="absolute bottom-0 left-0 h-[2px] w-0 rounded-b-2xl transition-all duration-700 group-hover:w-full"
-        style={{ background: `linear-gradient(90deg, transparent, ${p.dot}, transparent)` }}
-      />
-
-      <div className={`relative z-10 flex flex-col gap-8 ${flip ? "md:flex-row-reverse" : "md:flex-row"} md:items-start`}>
-        {/* text */}
-        <div className="flex-1">
-          <div className="mb-3 flex items-center gap-2 text-xs text-slate-400 dark:text-white/30">
-            <Layers size={12} />
-            {p.year}
-          </div>
-          <h3 className="mb-3 font-[Outfit] text-2xl font-bold text-slate-900 transition-colors group-hover:text-[#e63946] dark:text-white dark:group-hover:text-[#e63946] md:text-3xl">
-            {p.title}
-          </h3>
-          <p className="mb-5 max-w-lg text-sm leading-7 text-slate-500 dark:text-white/40">{p.desc}</p>
-          <div className="mb-6 flex flex-wrap gap-2">
-            {p.tags.map((t) => (
-              <span key={t} className="rounded-lg border border-slate-200 bg-slate-100/50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white/50">
-                {t}
-              </span>
-            ))}
-          </div>
-          <div className="flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
-            {p.demo !== "#" && (
-              <motion.a whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.96 }}
-                href={p.demo} target="_blank" id={`${p.id}-demo`}
-                className="flex items-center justify-center gap-2 rounded-xl bg-[#e63946] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_4px_16px_rgba(230,57,70,0.3)] transition hover:bg-[#c1121f] hover:shadow-[0_6px_24px_rgba(230,57,70,0.5)]"
-              >
-                <ExternalLink size={13} /> Live Demo
-              </motion.a>
-            )}
-            {p.code !== "#" && (
-              <motion.a whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.96 }}
-                href={p.code} target="_blank" id={`${p.id}-code`}
-                className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100/50 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/60 dark:hover:border-white/20 dark:hover:text-white"
-              >
-                <Github size={13} /> Code
-              </motion.a>
-            )}
-            {p.demo === "#" && p.code === "#" && (
-              <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200/50 bg-slate-100/30 px-5 py-2.5 text-sm font-medium text-slate-400 dark:border-white/[0.05] dark:bg-white/[0.02] dark:text-white/25">
-                Coming Soon
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* image */}
-        <motion.div
-          whileHover={{ scale: 1.03, rotate: 0.4 }}
-          transition={{ type: "spring", stiffness: 200, damping: 22 }}
-          className="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-white/[0.08] md:w-[320px] lg:w-[360px]"
-          style={{ boxShadow: "0 24px 64px rgba(0,0,0,0.15)" }}
-        >
-          <ProjectImage src={p.image} alt={p.title} dot={p.dot} />
-        </motion.div>
-      </div>
-    </motion.div>
-  );
-}
-
-function OtherCard({ p, i }: { p: typeof others[0]; i: number }) {
-  return (
-    <motion.div
-      id={p.id}
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.55, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -6 }}
-      className="group relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/30 p-6 transition-all duration-300 hover:border-slate-300 hover:bg-slate-50 dark:border-white/[0.07] dark:bg-white/[0.025] dark:hover:border-white/[0.13] dark:hover:bg-white/[0.045]"
-    >
-      <div className="absolute bottom-0 left-0 h-[1.5px] w-0 rounded-b-2xl bg-gradient-to-r from-transparent via-[#e63946] to-transparent transition-all duration-500 group-hover:w-full" />
-
-      <div>
-        <div className="mb-4 flex items-start justify-between">
-          <span className="text-3xl">{p.emoji}</span>
-        </div>
-        <h4 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">{p.title}</h4>
-        <p className="text-[13px] leading-6 text-slate-500 dark:text-white/35">{p.desc}</p>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {p.tags.map((t) => (
-          <span key={t} className="rounded-md border border-slate-200 bg-slate-100/50 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-white/40">
-            {t}
-          </span>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
 
 export default function Projects() {
+  const [filter, setFilter] = useState<ProjectCategory>("all");
+  const [selected, setSelected] = useState<FeaturedProject | null>(null);
+
+  const visibleProjects =
+    filter === "all"
+      ? FEATURED_PROJECTS
+      : FEATURED_PROJECTS.filter((p) => p.category === filter);
+
+  // Close modal with Escape key & lock body scroll when open
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [selected]);
+
   return (
-    <section id="projects" className="relative overflow-hidden py-20 sm:py-24 md:py-28">
-      {/* Subtle background glow */}
-      <div className="pointer-events-none absolute right-0 top-1/4 h-[500px] w-[500px] rounded-full"
-        style={{ background: "radial-gradient(circle, rgba(230,57,70,0.04) 0%, transparent 70%)", filter: "blur(100px)" }}
-      />
-
+    <section
+      id="projects"
+      className="relative overflow-hidden py-24 sm:py-28 md:py-32"
+    >
       <div className="mx-auto max-w-6xl px-5 sm:px-6 md:px-10">
+        <SectionHeading
+          index="01"
+          eyebrow="Selected Work"
+          title="Crafted"
+          accentTitle="Projects"
+          subtitle="Kombinasi game 3D psychological horror di Unity, aplikasi web fullstack, mobile app, hingga broadcast overlay."
+        />
 
-        {/* Section label */}
-        <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.5 }}
-          className="mb-10 flex items-center gap-3 sm:mb-16 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-white/25"
-        >
-          <span className="h-px w-8 bg-gradient-to-r from-transparent to-slate-300 dark:to-white/25" /> Featured Projects
-        </motion.div>
+        {/* Animated Filter Bar */}
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filter projects"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-1 backdrop-blur-md"
+          >
+            {FILTERS.map((f) => {
+              const isActive = filter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setFilter(f.id)}
+                  className={[
+                    "relative cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 sm:text-[13px]",
+                    isActive
+                      ? "text-white"
+                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
+                  ].join(" ")}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="project-filter-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-full bg-[var(--accent)] shadow-[0_4px_16px_rgba(230,57,70,0.35)]"
+                    />
+                  )}
+                  <span className="relative z-10">{f.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Featured */}
-        <div className="mb-16 flex flex-col gap-5 sm:mb-24 sm:gap-6">
-          {featured.map((p, i) => <FeaturedCard key={p.id} p={p} i={i} />)}
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+            Showing {visibleProjects.length} / {FEATURED_PROJECTS.length}
+          </span>
         </div>
 
-        {/* Other label */}
-        <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.5 }}
-          className="mb-10 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-white/25"
+        {/* Bento Project Grid */}
+        <motion.div
+          layout
+          className="grid gap-5 md:grid-cols-2 lg:grid-cols-12"
         >
-          <span className="h-px w-8 bg-gradient-to-r from-transparent to-slate-300 dark:to-white/25" /> Other Projects
+          <AnimatePresence mode="popLayout">
+            {visibleProjects.map((project, i) => {
+              // On "all" view, first 2 flagship cards span wider (6/6), next 5 sit cleanly (4/4/4 or 6/6)
+              const isFlagship = filter === "all" && i < 2;
+              const colSpan =
+                filter === "all"
+                  ? isFlagship
+                    ? "lg:col-span-6"
+                    : i < 5
+                      ? "lg:col-span-4"
+                      : "lg:col-span-6"
+                  : "lg:col-span-6";
+
+              return (
+                <motion.div
+                  key={project.id}
+                  layout
+                  initial={{ opacity: 0, y: 26, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{
+                    duration: 0.52,
+                    delay: i * 0.04,
+                    ease: EASE_EXPO,
+                    layout: { duration: 0.45, ease: EASE_EXPO },
+                  }}
+                  className={colSpan}
+                >
+                  <SpotlightCard
+                    id={project.id}
+                    spotlightColor={`${project.accent}24`}
+                    onClick={() => setSelected(project)}
+                    className="h-full cursor-pointer rounded-[1.5rem] border border-[var(--border)] bg-[var(--bg-elevated)]/80 p-3 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-[0_24px_60px_rgba(0,0,0,0.16)]"
+                  >
+                    <div className="flex h-full flex-col">
+                      {/* Visual Preview */}
+                      <div
+                        className={`relative w-full overflow-hidden rounded-[1.1rem] border border-[var(--border)] ${
+                          isFlagship ? "aspect-[16/10]" : "aspect-[16/11]"
+                        }`}
+                      >
+                        <ProjectPreview
+                          project={project}
+                          className="h-full w-full"
+                        />
+
+                        {/* Corner badge */}
+                        <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-white backdrop-blur-md">
+                          {project.category === "games" ? (
+                            <Gamepad2 size={11} />
+                          ) : (
+                            <Globe size={11} />
+                          )}
+                          {project.typeLabel}
+                        </div>
+
+                        <div className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[10px] text-white/90 backdrop-blur-md">
+                          {project.year}
+                        </div>
+
+                        {/* Hover open cue */}
+                        <div className="absolute bottom-3 right-3 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full bg-white text-black opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                          <ArrowUpRight size={16} />
+                        </div>
+                      </div>
+
+                      {/* Copy */}
+                      <div className="flex flex-1 flex-col justify-between p-3 pt-4 sm:p-4">
+                        <div>
+                          <h3 className="mb-1.5 font-[family-name:var(--font-display)] text-xl font-bold tracking-[-0.02em] text-[var(--fg)] transition-colors group-hover:text-[var(--accent)] sm:text-2xl">
+                            {project.title}
+                          </h3>
+                          <p className="mb-4 line-clamp-2 text-[13.5px] leading-6 text-[var(--fg-muted)]">
+                            {project.tagline}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          {project.tags.slice(0, 4).map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--fg-muted)]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </SpotlightCard>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
         </motion.div>
 
-        {/* Other grid */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {others.map((p, i) => <OtherCard key={p.id} p={p} i={i} />)}
+        {/* Archive / Other Experiments */}
+        <div className="mt-24 sm:mt-28">
+          <div className="mb-8 flex items-center justify-between border-b border-[var(--border)] pb-4">
+            <div className="flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
+              <span className="text-[var(--accent)]">01.B</span>
+              <span className="h-px w-6 bg-[var(--border-strong)]" />
+              <span>Archive &amp; Experiments</span>
+            </div>
+            <span className="font-mono text-[11px] text-[var(--fg-subtle)]">
+              {OTHER_PROJECTS.length} items
+            </span>
+          </div>
+
+          <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
+            {OTHER_PROJECTS.map((item, i) => (
+              <motion.div
+                key={item.id}
+                id={item.id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{
+                  duration: 0.45,
+                  delay: i * 0.04,
+                  ease: EASE_EXPO,
+                }}
+                className="group grid grid-cols-1 gap-2 px-2 py-5 transition-colors duration-200 hover:bg-[var(--bg-elevated)]/60 sm:grid-cols-12 sm:items-center sm:gap-4 sm:rounded-xl sm:px-4"
+              >
+                <div className="flex items-center gap-3 sm:col-span-4">
+                  <span className="font-mono text-[11px] text-[var(--fg-subtle)] transition-colors group-hover:text-[var(--accent)]">
+                    {item.index}
+                  </span>
+                  <h4 className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--fg)] transition-transform duration-300 group-hover:translate-x-1">
+                    {item.title}
+                  </h4>
+                </div>
+
+                <p className="text-[13px] leading-6 text-[var(--fg-muted)] sm:col-span-5">
+                  {item.desc}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-1.5 sm:col-span-3 sm:justify-end">
+                  {item.tags.map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-md border border-[var(--border)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                  <span className="ml-1 font-mono text-[10px] text-[var(--fg-subtle)]">
+                    {item.year}
+                  </span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Interactive Project Detail Modal */}
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.24 }}
+            onClick={() => setSelected(null)}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md sm:p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 16 }}
+              transition={{ duration: 0.36, ease: EASE_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-[1.75rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-[0_32px_100px_rgba(0,0,0,0.55)]"
+            >
+              {/* Close button */}
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close project details"
+                className="absolute right-4 top-4 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-[var(--accent)]"
+              >
+                <X size={18} />
+              </button>
+
+              {/* Hero Preview */}
+              <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--border)]">
+                <ProjectPreview
+                  project={selected}
+                  priority
+                  className="h-full w-full"
+                />
+              </div>
+
+              {/* Body */}
+              <div className="p-6 sm:p-8">
+                <div className="mb-3 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ backgroundColor: selected.accent }}
+                  />
+                  <span>{selected.typeLabel}</span>
+                  <span>·</span>
+                  <span>{selected.year}</span>
+                </div>
+
+                <h3
+                  id="project-modal-title"
+                  className="mb-3 font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.03em] text-[var(--fg)] sm:text-3xl"
+                >
+                  {selected.title}
+                </h3>
+
+                <p className="mb-6 text-sm leading-7 text-[var(--fg-muted)] sm:text-[15px]">
+                  {selected.desc}
+                </p>
+
+                {/* Highlights */}
+                <div className="mb-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/50 p-4 sm:p-5">
+                  <p className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+                    Key Highlights
+                  </p>
+                  <ul className="space-y-2">
+                    {selected.highlights.map((h) => (
+                      <li
+                        key={h}
+                        className="flex items-start gap-2.5 text-sm text-[var(--fg)]"
+                      >
+                        <span
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: selected.accent }}
+                        />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Tags */}
+                <div className="mb-7 flex flex-wrap gap-2">
+                  {selected.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-1.5 font-mono text-[11px] text-[var(--fg-muted)]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Actions */}
+                <div className="flex flex-wrap items-center gap-3">
+                  {selected.demo !== "#" && (
+                    <a
+                      href={selected.demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c81e2c]"
+                    >
+                      <ExternalLink size={14} />
+                      Live Demo
+                    </a>
+                  )}
+                  {selected.code !== "#" && (
+                    <a
+                      href={selected.code}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-5 py-2.5 text-sm font-medium text-[var(--fg)] transition hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                    >
+                      <Github size={14} />
+                      Source Code
+                    </a>
+                  )}
+                  {selected.demo === "#" && selected.code === "#" && (
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
+                      Demo &amp; Repository Coming Soon
+                    </span>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

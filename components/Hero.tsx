@@ -1,210 +1,318 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
-import { TypeAnimation } from "react-type-animation";
-import { Github, Linkedin, Mail, ChevronDown, Sparkles, Download } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Download,
+  Github,
+  Linkedin,
+  Mail,
+} from "lucide-react";
 import Image from "next/image";
-import { useRef } from "react";
+import { PROFILE } from "@/data/portfolio";
+import { EASE_EXPO, LineReveal, Magnetic } from "./MotionPrimitives";
 
-const stack = ["Next.js", "React", "TypeScript", "Unity (C#)", "Laravel", "Tailwind CSS"];
-
-const socials = [
-    { href: "https://www.linkedin.com/in/muhammad-fahri-ramadhan-8886a337a", icon: <Linkedin size={18} />, id: "hero-li" },
-    { href: "https://github.com/FhriiPhri", icon: <Github size={18} />, id: "hero-gh" },
-    { href: "mailto:riiwayatdev@gmail.com", icon: <Mail size={18} />, id: "hero-mail" },
+const SOCIALS = [
+  {
+    id: "hero-li",
+    label: "LinkedIn",
+    href: PROFILE.linkedin,
+    icon: <Linkedin size={17} />,
+  },
+  {
+    id: "hero-gh",
+    label: "GitHub",
+    href: PROFILE.github,
+    icon: <Github size={17} />,
+  },
+  {
+    id: "hero-mail",
+    label: "Email",
+    href: `mailto:${PROFILE.email}`,
+    icon: <Mail size={17} />,
+  },
 ];
 
 export default function Hero() {
-    const ref = useRef<HTMLElement>(null);
-    const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-    const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [roleIndex, setRoleIndex] = useState(0);
 
-    return (
-        <section ref={ref} id="home"
-            className="relative flex min-h-[100svh] items-center overflow-hidden"
-            style={{ padding: 0 }}
-        >
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % PROFILE.roles.length);
+    }, 2800);
+    return () => window.clearInterval(id);
+  }, []);
 
-            {/* Grid overlay */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-                <div className="absolute inset-0 opacity-[0.04] dark:opacity-[0.025]"
-                    style={{
-                        backgroundImage: "linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px)",
-                        backgroundSize: "64px 64px",
-                        maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%, black 40%, transparent 100%)",
-                    }}
-                />
-            </div>
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
 
-            {/* ── Main content ── */}
-            <motion.div style={{ opacity: fade }} className="relative z-10 w-full">
-                <div className="mx-auto flex max-w-6xl flex-col items-center gap-12 px-5 pt-24 pb-20 sm:px-6 md:flex-row md:items-center md:gap-16 md:px-10 lg:gap-20">
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 64]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, -44]);
+  const cardRotate = useTransform(scrollYProgress, [0, 1], [0, 2.5]);
+  const sectionOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.15]);
 
-                    {/* LEFT TEXT */}
-                    <div className="w-full flex-1 text-center md:text-left">
+  return (
+    <section
+      ref={sectionRef}
+      id="home"
+      className="relative flex min-h-[100svh] items-center overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-20"
+    >
+      {/* Subtle hero radial flare behind portrait */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute right-[5%] top-[18%] h-[420px] w-[420px] rounded-full opacity-50 blur-[120px] dark:opacity-40"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(230,57,70,0.28) 0%, transparent 70%)",
+        }}
+      />
 
-                        {/* Available badge */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.1 }}
-                            className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-black/10 bg-black/5 dark:border-white/10 dark:bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-slate-600 dark:text-white/60 backdrop-blur-sm"
-                        >
-                            <Sparkles size={11} className="text-[#e63946]" />
-                            Available for opportunities
-                            <span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)]" />
-                        </motion.div>
-
-                        {/* Name heading */}
-                        <motion.h1
-                            initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                            className="mb-4 font-[Outfit] text-4xl font-black leading-[1.05] tracking-tight text-slate-900 dark:text-white min-[380px]:text-5xl sm:text-6xl lg:text-7xl"
-                        >
-                            Hello, I&apos;m{" "}
-                            <span className="block">Muhammad Fahri</span>
-                            <span className="block bg-gradient-to-r from-[#e63946] to-[#ff6b6b] bg-clip-text text-transparent">
-                                Ramadhan.
-                            </span>
-                        </motion.h1>
-
-                        {/* Typewriter subtitle */}
-                        <motion.p
-                            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.35 }}
-                            className="mb-3 text-base text-slate-600 dark:text-white/60 sm:text-lg"
-                        >
-                            I&apos;m a{" "}
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                                <TypeAnimation
-                                    sequence={["Software Engineer", 2200, "Web Developer", 2200, "Unity Game Developer", 2200, "QA Engineer", 2200]}
-                                    wrapper="span" repeat={Infinity}
-                                />
-                            </span>{" "}
-                            based in <span className="font-semibold text-slate-900 dark:text-white">Depok.</span>
-                        </motion.p>
-
-                        <motion.p
-                            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.45 }}
-                            className="mx-auto mb-8 max-w-[500px] text-sm leading-7 text-slate-500 dark:text-white/40 md:mx-0"
-                        >
-                            Lulusan Teknik Perangkat Lunak yang passionate di{" "}
-                            <span className="text-slate-700 dark:text-white/70">Software Development</span> dan{" "}
-                            <span className="text-slate-700 dark:text-white/70">Game Development</span>. Punya pengalaman membangun web, mobile & game dengan teknologi modern.
-                        </motion.p>
-
-                        {/* Stack tags */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.55 }}
-                            className="mb-8 flex flex-wrap justify-center gap-2 md:justify-start"
-                        >
-                            {stack.map((tech, i) => (
-                                <motion.span key={tech}
-                                    initial={{ opacity: 0, scale: 0.75 }} animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ delay: 0.65 + i * 0.07, duration: 0.35 }}
-                                    whileHover={{ y: -3, scale: 1.06 }}
-                                    className="cursor-default rounded-lg border border-black/10 bg-black/5 dark:border-white/[0.08] dark:bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-white/60 transition-colors hover:border-[#e63946]/30 hover:text-slate-900 dark:hover:text-white/90"
-                                >
-                                    {tech}
-                                </motion.span>
-                            ))}
-                        </motion.div>
-
-                        {/* CTAs */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.65 }}
-                            className="flex flex-col items-stretch gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center md:justify-start"
-                        >
-                            <motion.a whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}
-                                href="/CV.pdf" target="_blank" id="hero-cv"
-                                className="flex items-center justify-center gap-2 rounded-xl bg-[#e63946] px-6 py-3 text-sm font-semibold text-white shadow-[0_4px_24px_rgba(230,57,70,0.35)] transition hover:bg-[#c1121f] hover:shadow-[0_6px_32px_rgba(230,57,70,0.55)]"
-                            >
-                                <Download size={15} /> Download CV
-                            </motion.a>
-                            <motion.a whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.97 }}
-                                href="#projects" id="hero-work"
-                                className="flex items-center justify-center gap-2 rounded-xl border border-black/10 bg-black/5 dark:border-white/[0.1] dark:bg-white/[0.04] px-6 py-3 text-sm font-medium text-slate-700 dark:text-white/80 backdrop-blur-sm transition hover:border-black/20 hover:text-slate-900 dark:hover:border-white/20 dark:hover:text-white"
-                            >
-                                See My Work
-                            </motion.a>
-                            <div className="flex gap-2">
-                                {socials.map((s) => (
-                                    <motion.a key={s.id} id={s.id} href={s.href} target="_blank"
-                                        whileHover={{ y: -3, scale: 1.1 }} whileTap={{ scale: 0.9 }}
-                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 bg-black/5 dark:border-white/[0.08] dark:bg-white/[0.04] text-slate-600 dark:text-white/60 backdrop-blur-sm transition hover:border-[#e63946]/30 hover:text-[#e63946] dark:hover:text-white/90"
-                                    >
-                                        {s.icon}
-                                    </motion.a>
-                                ))}
-                            </div>
-                        </motion.div>
-                    </div>
-
-                    {/* RIGHT — PHOTO */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.88, x: 30 }}
-                        animate={{ opacity: 1, scale: 1, x: 0 }}
-                        transition={{ duration: 0.85, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative w-full max-w-[280px] flex-shrink-0 sm:max-w-[300px] md:w-auto"
-                    >
-                        {/* glow halo */}
-                        <div
-                            className="absolute -inset-10 rounded-full opacity-50 dark:opacity-70"
-                            style={{ background: "radial-gradient(circle, rgba(230,57,70,0.25) 0%, transparent 65%)", filter: "blur(40px)" }}
-                        />
-
-                        {/* animated ring */}
-                        <div className="absolute -inset-[3px] z-10 rounded-full bg-gradient-to-br from-[#e63946] via-[#ff6b6b] to-[#e63946] opacity-60 dark:opacity-80 animate-[spin_8s_linear_infinite]" />
-                        <div className="absolute -inset-[1px] z-10 rounded-full bg-white dark:bg-[#06060f]" />
-
-                        {/* photo frame */}
-                        <motion.div
-                            whileHover={{ scale: 1.04 }}
-                            transition={{ type: "spring", stiffness: 200, damping: 22 }}
-                            className="relative z-20 aspect-square w-full overflow-hidden rounded-full border-2 border-white/20 dark:border-white/[0.08]"
-                            style={{ boxShadow: "0 40px 100px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.06)" }}
-                        >
-                            <Image src="/images/profile.jpeg" width={300} height={300} alt="Muhammad RiiDev"
-                                className="h-full w-full object-cover object-top" priority unoptimized
-                            />
-                            <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-t from-black/20 via-transparent to-white/5" />
-                        </motion.div>
-
-                        {/* Floating chip — top right */}
-                        <motion.div
-                            initial={{ opacity: 0, y: -12 }}
-                            animate={{ opacity: 1, y: [0, -7, 0] }}
-                            transition={{ delay: 1.1, duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-                            className="absolute -right-4 top-2 z-30 sm:-right-8 flex items-center gap-2 rounded-2xl border border-black/10 bg-white/90 dark:border-white/10 dark:bg-[#0e0e1c]/90 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white/80 shadow-xl backdrop-blur-xl"
-                        >
-                            🎮 Game Dev
-                        </motion.div>
-
-                        {/* Floating chip — bottom left */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 12 }}
-                            animate={{ opacity: 1, y: [0, 7, 0] }}
-                            transition={{ delay: 1.4, duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
-                            className="absolute -left-4 bottom-2 z-30 sm:-left-8 flex items-center gap-2 rounded-2xl border border-black/10 bg-white/90 dark:border-white/10 dark:bg-[#0e0e1c]/90 px-3 py-2 text-xs font-medium text-slate-700 dark:text-white/80 shadow-xl backdrop-blur-xl"
-                        >
-                            💼 Open to Work
-                        </motion.div>
-                    </motion.div>
-                </div>
+      <motion.div
+        style={{ opacity: sectionOpacity }}
+        className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-6 md:px-10"
+      >
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* LEFT: Editorial Typography */}
+          <motion.div
+            style={{ y: textY }}
+            className="text-center lg:col-span-7 lg:text-left"
+          >
+            {/* Status pill */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.05, ease: EASE_EXPO }}
+              className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/75 px-4 py-1.5 backdrop-blur-md"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--fg-muted)]">
+                Available for Work · Depok, ID
+              </span>
             </motion.div>
 
-            {/* Scroll cue */}
-            <motion.a href="#projects" id="hero-scroll" aria-label="Scroll down"
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}
-                className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1.5 text-slate-400 hover:text-slate-600 dark:text-white/30 dark:hover:text-white/60 transition"
+            {/* Giant Name Headline */}
+            <h1 className="mb-6 font-[family-name:var(--font-display)] text-[clamp(2.85rem,7vw,5.6rem)] font-bold leading-[0.95] tracking-[-0.04em] text-[var(--fg)]">
+              <LineReveal delay={0.12}>Muhammad</LineReveal>
+              <LineReveal delay={0.22}>
+                Fahri{" "}
+                <span className="relative inline-block text-[var(--accent)]">
+                  Ramadhan
+                  <motion.span
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.85, delay: 0.72, ease: EASE_EXPO }}
+                    className="absolute -bottom-1 left-0 hidden h-[3px] w-full origin-left rounded-full bg-[var(--accent)]/60 sm:block"
+                  />
+                </span>
+                <span className="text-[var(--accent)]">.</span>
+              </LineReveal>
+            </h1>
+
+            {/* Smooth Rotating Role */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.36, ease: EASE_EXPO }}
+              className="mb-5 flex flex-wrap items-center justify-center gap-2.5 text-base sm:text-lg lg:justify-start"
             >
-                <span className="text-[9px] uppercase tracking-[0.2em]">scroll</span>
-                <motion.div animate={{ y: [0, 7, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>
-                    <ChevronDown size={18} />
-                </motion.div>
-            </motion.a>
-        </section>
-    );
+              <span className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+                Role /
+              </span>
+              <div className="relative flex h-8 min-w-[210px] items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-3 lg:justify-start">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={PROFILE.roles[roleIndex]}
+                    initial={{ y: 20, opacity: 0, filter: "blur(4px)" }}
+                    animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                    exit={{ y: -20, opacity: 0, filter: "blur(4px)" }}
+                    transition={{ duration: 0.42, ease: EASE_EXPO }}
+                    className="whitespace-nowrap font-[family-name:var(--font-display)] text-sm font-semibold tracking-[-0.01em] text-[var(--fg)] sm:text-[15px]"
+                  >
+                    {PROFILE.roles[roleIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+            </motion.div>
+
+            {/* Concise Bio */}
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.46, ease: EASE_EXPO }}
+              className="mx-auto mb-9 max-w-[520px] text-[15px] leading-7 text-[var(--fg-muted)] sm:text-base lg:mx-0"
+            >
+              {PROFILE.heroSummary}
+            </motion.p>
+
+            {/* CTAs + Socials */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.56, ease: EASE_EXPO }}
+              className="flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+            >
+              <Magnetic>
+                <a
+                  href="#projects"
+                  id="hero-work"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_32px_rgba(230,57,70,0.32)] transition-all duration-300 hover:bg-[#c81e2c] hover:shadow-[0_14px_40px_rgba(230,57,70,0.48)]"
+                >
+                  Explore Work
+                  <ArrowDownRight
+                    size={16}
+                    className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                  />
+                </a>
+              </Magnetic>
+
+              <Magnetic>
+                <a
+                  href={PROFILE.cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="hero-cv"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/75 px-6 py-3.5 text-sm font-medium text-[var(--fg)] backdrop-blur-md transition-all duration-300 hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                >
+                  <Download size={15} />
+                  Download CV
+                </a>
+              </Magnetic>
+
+              <div className="flex items-center gap-2 pl-1">
+                {SOCIALS.map((social) => (
+                  <Magnetic key={social.id} strength={0.35}>
+                    <a
+                      id={social.id}
+                      href={social.href}
+                      target={social.href.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={
+                        social.href.startsWith("mailto:")
+                          ? undefined
+                          : "noopener noreferrer"
+                      }
+                      aria-label={social.label}
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/75 text-[var(--fg-muted)] backdrop-blur-md transition-all duration-200 hover:border-[var(--accent)]/40 hover:text-[var(--accent)]"
+                    >
+                      {social.icon}
+                    </a>
+                  </Magnetic>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* RIGHT: Magazine Cover Portrait Card */}
+          <motion.div
+            style={{ y: cardY, rotate: cardRotate }}
+            className="mx-auto w-full max-w-[330px] sm:max-w-[360px] lg:col-span-5 lg:ml-auto lg:mr-0 lg:max-w-[390px]"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 28 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.95, delay: 0.28, ease: EASE_EXPO }}
+              className="group relative"
+            >
+              {/* Subtle offset backing frame */}
+              <div
+                aria-hidden
+                className="absolute -inset-2.5 rounded-[2rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)]/40 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5 group-hover:translate-y-1.5"
+              />
+
+              {/* Portrait Frame */}
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] border border-[var(--border-strong)] bg-[#e63946] shadow-[0_32px_90px_rgba(0,0,0,0.28)]">
+                <Image
+                  src="/images/profile.jpeg"
+                  alt="Muhammad Fahri Ramadhan"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 340px, 400px"
+                  className="object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                />
+
+                {/* Editorial vignette for cohesive mood */}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/15" />
+
+                {/* Top corner editorial tags */}
+                <div className="absolute inset-x-4 top-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-white/90">
+                  <span className="rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-md">
+                    PORT. 2026
+                  </span>
+                  <span className="rounded-full bg-black/35 px-2.5 py-1 backdrop-blur-md">
+                    06°24&apos;S
+                  </span>
+                </div>
+
+                {/* Bottom info plate */}
+                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between rounded-2xl border border-white/15 bg-black/45 p-3.5 text-white backdrop-blur-xl">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/65">
+                      Software & Game Dev
+                    </p>
+                    <p className="mt-0.5 font-[family-name:var(--font-display)] text-sm font-semibold">
+                      RiiFahri Studio
+                    </p>
+                  </div>
+                  <a
+                    href="#about"
+                    aria-label="Scroll to About section"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition-all duration-300 hover:bg-[var(--accent)]"
+                  >
+                    <ArrowUpRight size={15} />
+                  </a>
+                </div>
+              </div>
+
+              {/* Floating badge chip */}
+              <motion.div
+                initial={{ opacity: 0, x: -16 }}
+                animate={{ opacity: 1, x: 0, y: [0, -6, 0] }}
+                transition={{
+                  opacity: { delay: 0.9, duration: 0.5 },
+                  x: { delay: 0.9, duration: 0.6, ease: EASE_EXPO },
+                  y: { delay: 1.2, duration: 4, repeat: Infinity, ease: "easeInOut" },
+                }}
+                className="absolute -left-5 bottom-24 hidden items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/92 px-3.5 py-2 shadow-xl backdrop-blur-xl sm:flex"
+              >
+                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+                <span className="font-mono text-[11px] font-medium text-[var(--fg)]">
+                  3× Game Exhibition
+                </span>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </div>
+
+        {/* Bottom hero scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.15, duration: 0.7 }}
+          className="mt-14 hidden items-center justify-between border-t border-[var(--border)] pt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--fg-subtle)] md:flex"
+        >
+          <span>Fullstack Web · Mobile · Unity 3D</span>
+          <a
+            href="#projects"
+            id="hero-scroll"
+            className="group flex items-center gap-2 transition-colors hover:text-[var(--fg)]"
+          >
+            <span>Scroll to explore</span>
+            <motion.span
+              animate={{ y: [0, 3, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              ↓
+            </motion.span>
+          </a>
+        </motion.div>
+      </motion.div>
+    </section>
+  );
 }
