@@ -229,7 +229,7 @@ export default function Hero() {
               {/* Portrait Frame */}
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] border border-[var(--border-strong)] bg-[#e63946] shadow-[0_32px_90px_rgba(0,0,0,0.28)]">
                 <Image
-                  src="/images/profile.jpeg"
+                  src="/images/profile.png"
                   alt="Muhammad Fahri Ramadhan"
                   fill
                   priority
