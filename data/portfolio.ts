@@ -346,7 +346,7 @@ export const CERTIFICATES: CertificateItem[] = [
     category: "Language",
     desc: "Sertifikat kemampuan Bahasa Inggris untuk kebutuhan akademik dan lingkungan kerja profesional.",
     skills: ["English"],
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1eE-o28rPDMixGpccRr3jR3UcIfBlb3EB/view",
     accent: "#10b981",
   },
   {
@@ -361,7 +361,7 @@ export const CERTIFICATES: CertificateItem[] = [
     category: "Competency",
     desc: "Sertifikat uji kompetensi keahlian jurusan Teknik Perangkat Lunak dan Pengembangan Game.",
     skills: ["Laravel", "Tailwind CSS"],
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1KhEvkigIDtr9e_Z_h7Xs5CnHZIyOa0Nz/view",
     accent: "#e63946",
   },
   {
@@ -376,7 +376,7 @@ export const CERTIFICATES: CertificateItem[] = [
     category: "Cloud & Data",
     desc: "Sertifikasi fundamental konsep data, database relasional dan non-relasional di ekosistem Azure.",
     skills: ["MySQL", "PhpMyAdmin"],
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1XwfJBvUg7-dqmMXrycZ1bFwYDKU1KI2b/view",
     accent: "#0ea5e9",
   },
   {
@@ -391,7 +391,7 @@ export const CERTIFICATES: CertificateItem[] = [
     category: "Certification",
     desc: "Sertifikasi kemahiran produktivitas dan pengoperasian aplikasi Microsoft Office.",
     skills: ["Microsoft Office"],
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1UL5PJatrPlabSNeBRsIU9f9Qd70d7Wj-/view",
     accent: "#3b82f6",
   },
   {
@@ -406,7 +406,7 @@ export const CERTIFICATES: CertificateItem[] = [
     category: "Internship",
     desc: "Bukti penyelesaian Praktik Kerja Lapangan sebagai Quality Assurance dan Web Developer Intern.",
     skills: ["Quality Assurance", "Laravel"],
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1HSki2paN3qCs5V0cchRkH_a7pJr6OhOo/view",
     accent: "#8b5cf6",
   },
   {
@@ -420,7 +420,7 @@ export const CERTIFICATES: CertificateItem[] = [
     group: "webinar",
     category: "Webinar",
     desc: "Webinar dasar arsitektur dan networking untuk pengembangan game multiplayer.",
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1BploIDnwlTgIb3ErrORqZQPsAEQmXMCq/view",
     accent: "#f59e0b",
   },
   {
@@ -434,7 +434,7 @@ export const CERTIFICATES: CertificateItem[] = [
     group: "webinar",
     category: "Webinar",
     desc: "Webinar teknik optimasi aset 3D agar performa game tetap ringan dan responsif.",
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1TcyCdZIOgRHkA0NEIbOoh73xwvJT5MP6/view",
     accent: "#f97316",
   },
   {
@@ -448,7 +448,7 @@ export const CERTIFICATES: CertificateItem[] = [
     group: "webinar",
     category: "Webinar",
     desc: "Studi kasus dan strategi penyelesaian tantangan CTF OSINT dari Cyber Battle X 2025.",
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1sVVLqm23ZpDvAwucMb7XpeZaeZe2gvZG/view",
     accent: "#eab308",
   },
   {
@@ -462,7 +462,7 @@ export const CERTIFICATES: CertificateItem[] = [
     group: "webinar",
     category: "Webinar",
     desc: "Building Emotion Through 2D Game Art — penggunaan warna dan mood dalam visual game.",
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1vPCSY-kr8iEE2eKCb2nVxcHNH8pD4-1r/view",
     accent: "#ec4899",
   },
   {
@@ -476,7 +476,7 @@ export const CERTIFICATES: CertificateItem[] = [
     group: "webinar",
     category: "Webinar",
     desc: "Strategi perencanaan dan penyusunan roadmap pengembangan game dari konsep hingga rilis v1.0.",
-    driveUrl: "",
+    driveUrl: "https://drive.google.com/file/d/1qSgyyiL1ynLPwNg5kn8FHRU5KtooRX0s/view",
     accent: "#f59e0b",
   },
 ];
