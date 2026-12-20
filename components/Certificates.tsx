@@ -5,16 +5,22 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   Award,
+  Calendar,
   ChevronLeft,
   ChevronRight,
   Download,
   ExternalLink,
   Eye,
   FileText,
+  Lightbulb,
   Loader2,
   X,
 } from "lucide-react";
-import { CERTIFICATES, type CertificateItem } from "@/data/portfolio";
+import {
+  CERTIFICATES,
+  type CertificateGroup,
+  type CertificateItem,
+} from "@/data/portfolio";
 import {
   getDriveDownloadUrl,
   getDrivePreviewUrl,
@@ -26,38 +32,51 @@ import {
   SpotlightCard,
 } from "./MotionPrimitives";
 
+const FILTERS: { id: CertificateGroup; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "certification", label: "Certifications" },
+  { id: "webinar", label: "Webinars" },
+];
+
 function CertificateThumbnail({ cert }: { cert: CertificateItem }) {
   const thumbUrl = getDriveThumbnailUrl(cert.driveUrl, 1000);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   if (!thumbUrl || failed) {
+    const isWebinar = cert.group === "webinar";
     return (
       <div
-        className="relative flex h-full w-full flex-col items-center justify-center p-6 text-center"
+        className="relative flex h-full w-full flex-col items-center justify-center p-5 text-center"
         style={{
-          background: `radial-gradient(circle at 20% 10%, ${cert.accent}26, transparent 60%), linear-gradient(145deg, var(--bg-subtle), var(--bg-elevated))`,
+          background: `radial-gradient(circle at 20% 10%, ${cert.accent}28, transparent 60%), linear-gradient(145deg, var(--bg-subtle), var(--bg-elevated))`,
         }}
       >
+        {/* Subtle decorative frame */}
         <div
-          className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border"
+          aria-hidden
+          className="pointer-events-none absolute inset-2.5 rounded-[0.85rem] border border-dashed opacity-25"
+          style={{ borderColor: cert.accent }}
+        />
+        <div
+          className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl border"
           style={{
             borderColor: `${cert.accent}40`,
             backgroundColor: `${cert.accent}18`,
             color: cert.accent,
           }}
         >
-          <Award size={22} />
+          {isWebinar ? <Lightbulb size={20} /> : <Award size={20} />}
         </div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-          Google Drive Document
+        <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+          {cert.issuer}
         </p>
-        <p className="mt-1 line-clamp-2 max-w-[220px] font-[family-name:var(--font-display)] text-sm font-semibold text-[var(--fg)]">
+        <p className="mt-1 line-clamp-2 max-w-[230px] font-[family-name:var(--font-display)] text-[13px] font-semibold leading-snug text-[var(--fg)]">
           {cert.title}
         </p>
-        <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-2.5 py-0.5 font-mono text-[9px] text-[var(--fg-muted)]">
+        <span className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-2.5 py-0.5 font-mono text-[9px] text-[var(--fg-muted)]">
           <FileText size={10} />
-          Click to preview
+          {cert.driveUrl ? "Click to preview" : "Link pending"}
         </span>
       </div>
     );
@@ -89,31 +108,46 @@ function CertificateThumbnail({ cert }: { cert: CertificateItem }) {
 }
 
 export default function Certificates() {
+  const [filter, setFilter] = useState<CertificateGroup>("all");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [iframeLoaded, setIframeLoaded] = useState(false);
 
+  const visibleCerts =
+    filter === "all"
+      ? CERTIFICATES
+      : CERTIFICATES.filter((c) => c.group === filter);
+
   const selected =
-    selectedIndex !== null ? CERTIFICATES[selectedIndex] : null;
-  const previewUrl = selected ? getDrivePreviewUrl(selected.driveUrl) : null;
-  const downloadUrl = selected ? getDriveDownloadUrl(selected.driveUrl) : null;
+    selectedIndex !== null ? visibleCerts[selectedIndex] ?? null : null;
+  const previewUrl =
+    selected && selected.driveUrl ? getDrivePreviewUrl(selected.driveUrl) : null;
+  const downloadUrl =
+    selected && selected.driveUrl
+      ? getDriveDownloadUrl(selected.driveUrl)
+      : null;
 
   const openCert = (idx: number) => {
     setIframeLoaded(false);
     setSelectedIndex(idx);
   };
 
+  const handleFilterChange = (next: CertificateGroup) => {
+    setFilter(next);
+    setSelectedIndex(null);
+  };
+
   const goPrev = () => {
-    if (selectedIndex === null) return;
+    if (selectedIndex === null || visibleCerts.length === 0) return;
     setIframeLoaded(false);
     setSelectedIndex(
-      (selectedIndex - 1 + CERTIFICATES.length) % CERTIFICATES.length
+      (selectedIndex - 1 + visibleCerts.length) % visibleCerts.length
     );
   };
 
   const goNext = () => {
-    if (selectedIndex === null) return;
+    if (selectedIndex === null || visibleCerts.length === 0) return;
     setIframeLoaded(false);
-    setSelectedIndex((selectedIndex + 1) % CERTIFICATES.length);
+    setSelectedIndex((selectedIndex + 1) % visibleCerts.length);
   };
 
   useEffect(() => {
@@ -128,13 +162,13 @@ export default function Certificates() {
         setSelectedIndex((prev) =>
           prev === null
             ? null
-            : (prev - 1 + CERTIFICATES.length) % CERTIFICATES.length
+            : (prev - 1 + visibleCerts.length) % visibleCerts.length
         );
       }
       if (e.key === "ArrowRight") {
         setIframeLoaded(false);
         setSelectedIndex((prev) =>
-          prev === null ? null : (prev + 1) % CERTIFICATES.length
+          prev === null ? null : (prev + 1) % visibleCerts.length
         );
       }
     };
@@ -144,7 +178,10 @@ export default function Certificates() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [selectedIndex]);
+  }, [selectedIndex, visibleCerts.length]);
+
+  const certCount = CERTIFICATES.filter((c) => c.group === "certification").length;
+  const webinarCount = CERTIFICATES.filter((c) => c.group === "webinar").length;
 
   return (
     <section
@@ -155,110 +192,194 @@ export default function Certificates() {
         <SectionHeading
           index="03"
           eyebrow="Credentials"
-          title="Certificates"
-          accentTitle="& Awards"
-          subtitle="Sertifikat kompetensi, magang, bahasa, dan webinar yang terhubung langsung ke Google Drive — klik kartu untuk pratinjau penuh."
+          title="Licenses &"
+          accentTitle="Certificates"
+          subtitle="Sertifikasi resmi, kompetensi keahlian, magang, serta rangkaian webinar game development."
         />
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          {CERTIFICATES.map((cert, i) => (
-            <motion.div
-              key={cert.id}
-              initial={{ opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{
-                duration: 0.58,
-                delay: i * 0.07,
-                ease: EASE_EXPO,
-              }}
-            >
-              <SpotlightCard
-                id={cert.id}
-                spotlightColor={`${cert.accent}22`}
-                onClick={() => openCert(i)}
-                className="h-full cursor-pointer rounded-[1.5rem] border border-[var(--border)] bg-[var(--bg-elevated)]/80 p-3 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-[0_24px_60px_rgba(0,0,0,0.16)]"
-              >
-                <div className="flex h-full flex-col">
-                  {/* Drive Thumbnail Frame */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.1rem] border border-[var(--border)]">
-                    <CertificateThumbnail cert={cert} />
+        {/* Animated Filter Bar */}
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filter certificates"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-1 backdrop-blur-md"
+          >
+            {FILTERS.map((f) => {
+              const isActive = filter === f.id;
+              const count =
+                f.id === "all"
+                  ? CERTIFICATES.length
+                  : f.id === "certification"
+                    ? certCount
+                    : webinarCount;
 
-                    {/* Top badges */}
-                    <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-white backdrop-blur-md">
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: cert.accent }}
-                      />
-                      {cert.category}
-                    </div>
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleFilterChange(f.id)}
+                  className={[
+                    "relative cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 sm:text-[13px]",
+                    isActive
+                      ? "text-white"
+                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
+                  ].join(" ")}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="cert-filter-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-full bg-[var(--accent)] shadow-[0_4px_16px_rgba(230,57,70,0.35)]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    {f.label}
+                    <span
+                      className={`font-mono text-[10px] ${
+                        isActive ? "text-white/80" : "text-[var(--fg-subtle)]"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-                    <div className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[10px] text-white/90 backdrop-blur-md">
-                      {cert.year}
-                    </div>
-
-                    {/* Hover Preview Pill */}
-                    <div className="absolute bottom-3 right-3 inline-flex translate-y-2 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-black opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                      <Eye size={12} />
-                      Preview
-                    </div>
-                  </div>
-
-                  {/* Metadata */}
-                  <div className="flex flex-1 flex-col justify-between p-3 pt-4 sm:p-4">
-                    <div>
-                      <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
-                          {cert.issuer}
-                        </span>
-                        <span className="font-mono text-[10px] text-[var(--fg-subtle)]">
-                          {cert.index}
-                        </span>
-                      </div>
-                      <h3 className="mb-1.5 font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.02em] text-[var(--fg)] transition-colors group-hover:text-[var(--accent)] sm:text-xl">
-                        {cert.title}
-                      </h3>
-                      <p className="text-[13px] leading-6 text-[var(--fg-muted)]">
-                        {cert.desc}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--fg-muted)] transition-colors group-hover:text-[var(--fg)]">
-                        <FileText size={12} />
-                        Preview via Drive
-                      </span>
-                      <a
-                        href={cert.driveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
-                      >
-                        Open
-                        <ArrowUpRight size={13} />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </SpotlightCard>
-            </motion.div>
-          ))}
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+            Showing {visibleCerts.length} / {CERTIFICATES.length}
+          </span>
         </div>
 
-        {/* Tiny helper note */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-6 text-center font-mono text-[11px] text-[var(--fg-subtle)]"
+        {/* 3-Column Bento Grid */}
+        <motion.div
+          layout
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
-          Hosted on Google Drive · Pastikan akses file diatur ke{" "}
-          <span className="text-[var(--fg-muted)]">
-            &ldquo;Anyone with the link can view&rdquo;
-          </span>
-        </motion.p>
+          <AnimatePresence mode="popLayout">
+            {visibleCerts.map((cert, i) => (
+              <motion.div
+                key={cert.id}
+                layout
+                initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{
+                  duration: 0.48,
+                  delay: Math.min(i * 0.04, 0.28),
+                  ease: EASE_EXPO,
+                  layout: { duration: 0.4, ease: EASE_EXPO },
+                }}
+              >
+                <SpotlightCard
+                  id={cert.id}
+                  spotlightColor={`${cert.accent}22`}
+                  onClick={() => openCert(i)}
+                  className="h-full cursor-pointer rounded-[1.5rem] border border-[var(--border)] bg-[var(--bg-elevated)]/80 p-3 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-strong)] hover:shadow-[0_24px_60px_rgba(0,0,0,0.16)]"
+                >
+                  <div className="flex h-full flex-col">
+                    {/* Drive Thumbnail Frame */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.1rem] border border-[var(--border)]">
+                      <CertificateThumbnail cert={cert} />
+
+                      {/* Top badges */}
+                      <div className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.12em] text-white backdrop-blur-md">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: cert.accent }}
+                        />
+                        {cert.category}
+                      </div>
+
+                      <div className="absolute right-2.5 top-2.5 rounded-full border border-white/15 bg-black/55 px-2 py-0.5 font-mono text-[9.5px] text-white/90 backdrop-blur-md">
+                        {cert.year}
+                      </div>
+
+                      {/* Hover Preview Pill */}
+                      {cert.driveUrl && (
+                        <div className="absolute bottom-2.5 right-2.5 inline-flex translate-y-2 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold text-black opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                          <Eye size={11} />
+                          Preview
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Metadata */}
+                    <div className="flex flex-1 flex-col justify-between p-2.5 pt-3.5 sm:p-3">
+                      <div>
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                          <span className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
+                            {cert.issuer}
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] text-[var(--fg-subtle)]">
+                            {cert.index}
+                          </span>
+                        </div>
+
+                        <h3 className="mb-1.5 line-clamp-2 font-[family-name:var(--font-display)] text-[16px] font-bold leading-snug tracking-[-0.02em] text-[var(--fg)] transition-colors group-hover:text-[var(--accent)]">
+                          {cert.title}
+                        </h3>
+
+                        <p className="mb-3 flex items-center gap-1.5 font-mono text-[10px] text-[var(--fg-subtle)]">
+                          <Calendar size={10} />
+                          <span>
+                            Issued {cert.issued}
+                            {cert.expires ? ` · Exp ${cert.expires}` : ""}
+                          </span>
+                        </p>
+
+                        {cert.skills && cert.skills.length > 0 && (
+                          <div className="mb-3 flex flex-wrap gap-1">
+                            {cert.skills.map((skill) => (
+                              <span
+                                key={skill}
+                                className="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2 py-0.5 font-mono text-[9.5px] text-[var(--fg-muted)]"
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="mt-auto flex items-center justify-between border-t border-[var(--border)] pt-2.5">
+                        {cert.driveUrl ? (
+                          <>
+                            <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-[var(--fg-muted)] transition-colors group-hover:text-[var(--fg)]">
+                              <FileText size={11} />
+                              Preview
+                            </span>
+                            <a
+                              href={cert.driveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 font-mono text-[10.5px] font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
+                            >
+                              Drive
+                              <ArrowUpRight size={12} />
+                            </a>
+                          </>
+                        ) : (
+                          <span className="font-mono text-[10px] text-[var(--fg-subtle)]">
+                            Link Drive menyusul
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </SpotlightCard>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
 
       {/* Interactive Google Drive Preview Modal */}
@@ -295,11 +416,14 @@ export default function Certificates() {
                     <span>·</span>
                     <span>{selected.issuer}</span>
                     <span>·</span>
-                    <span>{selected.year}</span>
+                    <span>
+                      {selected.issued}
+                      {selected.expires ? ` – ${selected.expires}` : ""}
+                    </span>
                   </div>
                   <h3
                     id="certificate-modal-title"
-                    className="truncate font-[family-name:var(--font-display)] text-lg font-bold text-[var(--fg)] sm:text-xl"
+                    className="font-[family-name:var(--font-display)] text-lg font-bold leading-snug text-[var(--fg)] sm:text-xl"
                   >
                     {selected.title}
                   </h3>
@@ -333,18 +457,21 @@ export default function Certificates() {
                 </div>
               </div>
 
-              {/* Embedded Drive Viewer */}
-              <div className="relative h-[58svh] min-h-[340px] w-full bg-black/90 sm:h-[64svh]">
-                {!iframeLoaded && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/60">
-                    <Loader2 size={24} className="animate-spin text-[var(--accent)]" />
-                    <span className="font-mono text-[11px] uppercase tracking-[0.16em]">
-                      Loading Google Drive preview…
-                    </span>
-                  </div>
-                )}
+              {/* Embedded Drive Viewer OR Pending State */}
+              {previewUrl ? (
+                <div className="relative h-[58svh] min-h-[340px] w-full bg-black/90 sm:h-[64svh]">
+                  {!iframeLoaded && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/60">
+                      <Loader2
+                        size={24}
+                        className="animate-spin text-[var(--accent)]"
+                      />
+                      <span className="font-mono text-[11px] uppercase tracking-[0.16em]">
+                        Loading Google Drive preview…
+                      </span>
+                    </div>
+                  )}
 
-                {previewUrl ? (
                   <iframe
                     key={selected.id}
                     src={previewUrl}
@@ -355,17 +482,38 @@ export default function Certificates() {
                       iframeLoaded ? "opacity-100" : "opacity-0"
                     }`}
                   />
-                ) : (
-                  <div className="flex h-full items-center justify-center p-6 text-sm text-white/60">
-                    Preview tidak tersedia untuk tautan ini.
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center px-6 py-16 text-center sm:py-20">
+                  <div
+                    className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border"
+                    style={{
+                      borderColor: `${selected.accent}40`,
+                      backgroundColor: `${selected.accent}18`,
+                      color: selected.accent,
+                    }}
+                  >
+                    {selected.group === "webinar" ? (
+                      <Lightbulb size={26} />
+                    ) : (
+                      <Award size={26} />
+                    )}
                   </div>
-                )}
-              </div>
+                  <p className="mb-2 max-w-md text-sm leading-7 text-[var(--fg-muted)]">
+                    {selected.desc}
+                  </p>
+                  <p className="mt-2 rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-1.5 font-mono text-[11px] text-[var(--fg-subtle)]">
+                    Link Google Drive belum ditambahkan di{" "}
+                    <span className="text-[var(--fg)]">data/portfolio.ts</span>
+                  </p>
+                </div>
+              )}
 
               {/* Footer Actions */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-3.5 sm:px-6">
                 <span className="font-mono text-[11px] text-[var(--fg-subtle)]">
-                  {(selectedIndex ?? 0) + 1} / {CERTIFICATES.length} · Use ← → keys
+                  {(selectedIndex ?? 0) + 1} / {visibleCerts.length} · Use ← →
+                  keys
                 </span>
                 <div className="flex flex-wrap items-center gap-2.5">
                   {downloadUrl && (
@@ -379,15 +527,17 @@ export default function Certificates() {
                       Download
                     </a>
                   )}
-                  <a
-                    href={selected.driveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#c81e2c]"
-                  >
-                    <ExternalLink size={13} />
-                    Open in Google Drive
-                  </a>
+                  {selected.driveUrl && (
+                    <a
+                      href={selected.driveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#c81e2c]"
+                    >
+                      <ExternalLink size={13} />
+                      Open in Google Drive
+                    </a>
+                  )}
                 </div>
               </div>
             </motion.div>

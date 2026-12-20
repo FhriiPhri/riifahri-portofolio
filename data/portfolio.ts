@@ -46,14 +46,20 @@ export interface SkillGroup {
   items: string[];
 }
 
+export type CertificateGroup = "all" | "certification" | "webinar";
+
 export interface CertificateItem {
   id: string;
   index: string;
   title: string;
   issuer: string;
   year: string;
+  issued: string;
+  expires?: string;
+  group: Exclude<CertificateGroup, "all">;
   category: string;
   desc: string;
+  skills?: string[];
   driveUrl: string;
   accent: string;
 }
@@ -329,51 +335,148 @@ export const EXPERIENCES: ExperienceItem[] = [
 
 export const CERTIFICATES: CertificateItem[] = [
   {
-    id: "cert-ukk",
+    id: "cert-toeic",
     index: "01",
-    title: "Uji Kompetensi Keahlian (UKK)",
-    issuer: "SMK Taruna Bhakti Depok",
+    title: "Sertifikat TOEIC",
+    issuer: "TOEIC Program",
     year: "2026",
+    issued: "Jun 2026",
+    expires: "Jun 2036",
+    group: "certification",
+    category: "Language",
+    desc: "Sertifikat kemampuan Bahasa Inggris untuk kebutuhan akademik dan lingkungan kerja profesional.",
+    skills: ["English"],
+    driveUrl: "",
+    accent: "#10b981",
+  },
+  {
+    id: "cert-ukk",
+    index: "02",
+    title: "Sertifikat Uji Kompetensi Keahlian (UKK)",
+    issuer: "SMK Taruna Bhakti",
+    year: "2026",
+    issued: "Mei 2026",
+    expires: "Mei 2029",
+    group: "certification",
     category: "Competency",
-    desc: "Sertifikat kompetensi keahlian jurusan Teknik Perangkat Lunak dan Pengembangan Game.",
-    driveUrl:
-      "https://drive.google.com/file/d/19HTaujKoYoLTgcTZ-vK7gjptmhjvkC19/view?usp=drive_link",
+    desc: "Sertifikat uji kompetensi keahlian jurusan Teknik Perangkat Lunak dan Pengembangan Game.",
+    skills: ["Laravel", "Tailwind CSS"],
+    driveUrl: "",
     accent: "#e63946",
   },
   {
-    id: "cert-toeic",
-    index: "02",
-    title: "TOEIC Certificate",
-    issuer: "English Proficiency Test",
+    id: "cert-azure-data",
+    index: "03",
+    title: "Microsoft Certified Azure Data Fundamentals",
+    issuer: "Microsoft",
     year: "2026",
-    category: "Language",
-    desc: "Sertifikat kemampuan Bahasa Inggris untuk kebutuhan akademik dan lingkungan kerja profesional.",
-    driveUrl:
-      "https://drive.google.com/file/d/1cU5-OR_YWxA5HMBCagLuCiWytmN9kGO_/view?usp=drive_link",
+    issued: "Jun 2026",
+    expires: "Jun 2036",
+    group: "certification",
+    category: "Cloud & Data",
+    desc: "Sertifikasi fundamental konsep data, database relasional dan non-relasional di ekosistem Azure.",
+    skills: ["MySQL", "PhpMyAdmin"],
+    driveUrl: "",
+    accent: "#0ea5e9",
+  },
+  {
+    id: "cert-mos",
+    index: "04",
+    title: "Sertifikat Microsoft Office Specialist (MOS)",
+    issuer: "Microsoft",
+    year: "2026",
+    issued: "Jun 2026",
+    expires: "Jun 2036",
+    group: "certification",
+    category: "Certification",
+    desc: "Sertifikasi kemahiran produktivitas dan pengoperasian aplikasi Microsoft Office.",
+    skills: ["Microsoft Office"],
+    driveUrl: "",
     accent: "#3b82f6",
   },
   {
     id: "cert-pkl",
-    index: "03",
-    title: "Praktik Kerja Lapangan (PKL)",
-    issuer: "IMP Studio Indonesia",
-    year: "2025",
+    index: "05",
+    title: "Sertifikat Praktik Kerja Lapangan (PKL)",
+    issuer: "SMK Taruna Bhakti",
+    year: "2026",
+    issued: "Jun 2026",
+    expires: "Jun 2036",
+    group: "certification",
     category: "Internship",
-    desc: "Bukti penyelesaian magang sebagai Web Developer dan Quality Assurance Intern.",
-    driveUrl:
-      "https://drive.google.com/file/d/16L_6wPZ95n4-9zeCdAlBQliKlWFVqK34/view?usp=drive_link",
-    accent: "#10b981",
+    desc: "Bukti penyelesaian Praktik Kerja Lapangan sebagai Quality Assurance dan Web Developer Intern.",
+    skills: ["Quality Assurance", "Laravel"],
+    driveUrl: "",
+    accent: "#8b5cf6",
   },
   {
-    id: "cert-codelamp",
-    index: "04",
-    title: "Codelamp Webinar",
-    issuer: "Codelamp",
+    id: "cert-codelamp-multiplayer",
+    index: "06",
+    title: 'GameDev Webinar "Building Multiplayer Games Networking for Beginners"',
+    issuer: "Codelamp Indonesia",
     year: "2025",
+    issued: "Nov 2025",
+    expires: "Des 2035",
+    group: "webinar",
     category: "Webinar",
-    desc: "Sertifikat partisipasi webinar pengembangan perangkat lunak dan teknologi modern.",
-    driveUrl:
-      "https://drive.google.com/file/d/1SuEdajX0kZWOxX1pnuc9pNsxIA9Ifx-4/view?usp=drive_link",
+    desc: "Webinar dasar arsitektur dan networking untuk pengembangan game multiplayer.",
+    driveUrl: "",
+    accent: "#f59e0b",
+  },
+  {
+    id: "cert-codelamp-3d-opt",
+    index: "07",
+    title: 'GameDev Webinar "3D Optimization 101 - Bikin Aset Game Ringan, Cepat, dan Tetap Keren!"',
+    issuer: "Codelamp Indonesia",
+    year: "2025",
+    issued: "Nov 2025",
+    expires: "Des 2035",
+    group: "webinar",
+    category: "Webinar",
+    desc: "Webinar teknik optimasi aset 3D agar performa game tetap ringan dan responsif.",
+    driveUrl: "",
+    accent: "#f97316",
+  },
+  {
+    id: "cert-codelamp-ctf-osint",
+    index: "08",
+    title: 'GameDev Webinar "How to Tackle Hard Challenges in CTF OSINT Case Studies from Cyber Battle X 2025"',
+    issuer: "Codelamp Indonesia",
+    year: "2025",
+    issued: "Okt 2025",
+    expires: "Des 2035",
+    group: "webinar",
+    category: "Webinar",
+    desc: "Studi kasus dan strategi penyelesaian tantangan CTF OSINT dari Cyber Battle X 2025.",
+    driveUrl: "",
+    accent: "#eab308",
+  },
+  {
+    id: "cert-codelamp-color-mood",
+    index: "09",
+    title: 'GameDev Webinar "Color, Mood, and Storytelling"',
+    issuer: "Codelamp Indonesia",
+    year: "2025",
+    issued: "Okt 2025",
+    expires: "Des 2035",
+    group: "webinar",
+    category: "Webinar",
+    desc: "Building Emotion Through 2D Game Art — penggunaan warna dan mood dalam visual game.",
+    driveUrl: "",
+    accent: "#ec4899",
+  },
+  {
+    id: "cert-codelamp-roadmap",
+    index: "10",
+    title: 'GameDev Webinar "From Vision to Version 1.0: Roadmapping Your Game Effectively"',
+    issuer: "Codelamp Indonesia",
+    year: "2025",
+    issued: "Agt 2025",
+    expires: "Des 2035",
+    group: "webinar",
+    category: "Webinar",
+    desc: "Strategi perencanaan dan penyusunan roadmap pengembangan game dari konsep hingga rilis v1.0.",
+    driveUrl: "",
     accent: "#f59e0b",
   },
 ];
