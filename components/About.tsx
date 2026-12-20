@@ -76,7 +76,7 @@ export default function About() {
                 {/* Avatar */}
                 <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#e63946] shadow-lg sm:h-28 sm:w-28">
                   <Image
-                    src="/images/profile.jpeg"
+                    src="/images/profile.png"
                     alt={PROFILE.fullName}
                     fill
                     sizes="112px"
